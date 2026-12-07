@@ -1,10 +1,11 @@
 # Community Map: Quick Guide
 
-## The Three Pages
+## The Pages
 
 - **index.html** is the map visitors see.
 - **edit.html** is the editor. Everything about the map is changed here.
 - **tools.html** has QR signs, icons, marker shapes and the Building Designer.
+- **website.html** is an optional simple website for your group, with the map inside it. It's edited in the editor's **Website** panel.
 
 ## Making Changes
 
@@ -24,7 +25,7 @@
 
 | Folder | What's in it |
 | --- | --- |
-| `data/` | The 10 data files: settings, items, categories, tags, media, tours, passport, happenings, map layers, icons. The editor writes these. |
+| `data/` | The 11 data files: settings, items, categories, tags, media, tours, passport, happenings, map layers, icons and the website. The editor writes these. |
 | `media/` | Photos (with small copies in `media/thumbs/`), audio and animations. |
 | `overlays/` | Old maps. |
 | `events/` | Event and interior folders. Each one only holds the files that differ from the main map. |
@@ -51,6 +52,18 @@
   - `?resetpassport` clears a phone's passport.
   - `?camdebug=1` outlines a tour's camera frame.
 
+## The Website
+
+`website.html` is a one-page website: hours with an "Open now" badge, closed days, events, contact details, the map, and a support section. Turn it on in the editor's **Website** panel with **Start a Website**.
+
+- Everything you type there goes into `website.json` and is published with the map. Nothing on the website itself is edited by hand.
+- While the Website panel is open, the website shows where the map usually is and updates as you type. **Phone Size** shows it at phone width.
+- The **exhibit cards** come from the map: choose a category under **The Map on the Website**, and every place in it gets a card with its short description, its first photo and a **See It on the Map** button. Tours on the map get **Start This Tour** buttons. Edit those places and tours in the map panels, not here.
+- Past events and closed days hide themselves once the date has passed.
+- An event or interior folder can have its own website: open the editor with `?event=NAME`, and the website is `website.html?event=NAME`.
+
 ## Embedding
 
 The editor's Look panel, under **Embed on Another Site**, gives you one line of code to paste into another website.
+
+The page around an embedded map can also steer it, for example opening a place or starting a tour from a button. `website.html` does this for its exhibit and tour buttons; the commands are listed at the end of `app/core.js` under "Talking to the page this map is embedded in."

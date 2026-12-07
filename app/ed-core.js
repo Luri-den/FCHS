@@ -58,8 +58,8 @@
     "tags.csv": ["CODE", "LABEL", "GROUP"],
     "happenings.csv": ["ID", "NAME", "TAG", "COLOR", "TEXT", "FEATURES", "TOUR_ID", "LINK", "LINK_TEXT", "ENABLED", "REPEAT", "START", "END", "START_DAY", "END_DAY", "DAYS", "START_TIME", "END_TIME", "SOON_DAYS", "FOLDER", "KIND", "PUBLIC"]
   };
-  const JSON_BLANK = { "map.json": () => ({ outline: null, overlays: [], backdrop: null }), "icons.json": () => ({ icons: {}, shapes: {} }), "routes.geojson": () => ({ type: "FeatureCollection", features: [] }) };
-  const FILES = ["site.csv", "items.csv", "categories.csv", "media.csv", "map.json", "icons.json", "routes.geojson", "passport.csv", "happenings.csv", "tags.csv"];
+  const JSON_BLANK = { "map.json": () => ({ outline: null, overlays: [], backdrop: null }), "icons.json": () => ({ icons: {}, shapes: {} }), "routes.geojson": () => ({ type: "FeatureCollection", features: [] }), "website.json": () => ({}) };
+  const FILES = ["site.csv", "items.csv", "categories.csv", "media.csv", "map.json", "icons.json", "routes.geojson", "passport.csv", "happenings.csv", "tags.csv", "website.json"];      // website.json: the group's website (website.html)
   ED.FILES = FILES;
   const F = {};            // name -> { name, kind, cols, rows | data, orig (published text), text (current), path }
   let eventInfo = null;    // event.json when designing an event
@@ -220,7 +220,7 @@
     const byId = new Map(); F["items.csv"].rows.forEach(r => { if (r.ID) byId.set(r.ID, r); });
     const cats = new Map(); F["categories.csv"].rows.forEach(r => { if (r.CODE) cats.set(r.CODE, r); });
     const tags = new Map(); F["tags.csv"].rows.forEach(r => { if (r.CODE) tags.set(r.CODE, r); });
-    return { site, items: F["items.csv"].rows, byId, cats, tags, media: F["media.csv"].rows, map: F["map.json"].data, icons: F["icons.json"].data, routes: F["routes.geojson"].data, passport: F["passport.csv"].rows, happenings: F["happenings.csv"].rows };
+    return { site, items: F["items.csv"].rows, byId, cats, tags, media: F["media.csv"].rows, map: F["map.json"].data, icons: F["icons.json"].data, routes: F["routes.geojson"].data, passport: F["passport.csv"].rows, happenings: F["happenings.csv"].rows, website: F["website.json"].data };
   }
   ED.site = k => (ED.data.site[k] == null ? "" : ED.data.site[k]);
   ED.setSite = function (k, v, label) {
@@ -383,6 +383,7 @@
   ED.show = function (id) {
     if (!PANELS[id]) return;
     if (MODE) ED.setMode(null);
+    if (current && current !== id && PANELS[current] && PANELS[current].onHide) { try { PANELS[current].onHide(); } catch (e) { console.error(e); } }
     current = id; ED.selected = null; HL = null;
     document.querySelectorAll("#edTabs button").forEach(b => b.setAttribute("aria-current", b.dataset.p === id ? "page" : "false"));
     try { history.replaceState(null, "", setParam("panel", id)); } catch (e) { /* fine */ }
@@ -673,6 +674,10 @@
       if (!["once", "yearly", "monthly", "weekly", "ongoing", ""].includes(rep)) err(where, "Its repeat setting \"" + r.REPEAT + "\" isn't one the map knows.");
       if ((rep === "once" || rep === "yearly" || rep === "") && !r.START) warn(where, "It has no start date.");
     });
+    const W = D.website || {};
+    (W.events || []).forEach(e => { const where = "Website: " + (e.title || "an event"); if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || "")) warn(where, "It has no date, so it won't show."); });
+    (W.closures || []).forEach(c => { if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date || "")) warn("Website: a closed day", "It has no date, so it won't show."); });
+    if (W.map && W.map.exhibits && !D.cats.has(W.map.exhibits)) warn("Website", "Its exhibit cards come from category " + W.map.exhibits + ", which isn't on this map.");
     // ready to share? things that make a map look unfinished (warnings only)
     if (!EVENT) {
       const R = (msg, go) => out.push({ level: "warn", where: "Ready to Share", msg, go });
@@ -899,9 +904,9 @@
     [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, entries.length, 2], [10, entries.length, 2], [12, csize, 4], [16, offset, 4], [20, 0, 2]].forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
     return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: "application/zip" });
   };
-  const APP_FILES = ["index.html", "edit.html", "tools.html", "sw.js", "manifest.json", "icon-192.png", "icon-512.png",
+  const APP_FILES = ["index.html", "edit.html", "tools.html", "website.html", "sw.js", "manifest.json", "icon-192.png", "icon-512.png",
     "app/core.js", "app/style.css", "app/happenings.js", "app/tours.js", "app/nearme.js", "app/oldmaps.js", "app/passport.js", "app/interiors.js", "app/welcome.js", "app/welcome-themes.js", "app/offline.js",
-    "app/editor.css", "app/ed-core.js", "app/ed-items.js", "app/ed-tags.js", "app/ed-tours.js", "app/ed-haps.js", "app/ed-passport.js", "app/ed-look.js", "app/ed-map.js", "app/ed-setup.js", "app/tools.js", "app/tools-import.js", "app/qrcode-lite.js", "app/icon-editor.html", "app/building.html", "GUIDE.md",
+    "app/editor.css", "app/ed-core.js", "app/ed-items.js", "app/ed-tags.js", "app/ed-tours.js", "app/ed-haps.js", "app/ed-passport.js", "app/ed-look.js", "app/ed-website.js", "app/ed-map.js", "app/ed-setup.js", "app/tools.js", "app/tools-import.js", "app/qrcode-lite.js", "app/icon-editor.html", "app/building.html", "GUIDE.md",
     "app/vendor/maplibre-gl.js", "app/vendor/maplibre-gl.css"];
   ED.APP_FILES = APP_FILES;
   ED.backupZip = say => publishZip(true, say || (() => {}));
@@ -933,12 +938,13 @@
   /* ---------- 8. Start-up ---------- */
   ED.preview = function () {
     try { localStorage.setItem(KEY("did_preview"), "1"); } catch (e) { /* fine */ }
-    const u = new URL("index.html", location.href);
-    u.searchParams.set("draft", "1"); u.searchParams.set("intro", "0");
+    const site = current === "website";          // on the Website panel, Preview opens the website
+    const u = new URL(site ? "website.html" : "index.html", location.href);
+    u.searchParams.set("draft", "1"); if (!site) u.searchParams.set("intro", "0");
     if (SAMPLE) u.searchParams.set("sample", SAMPLE);
     if (EVENT) u.searchParams.set("event", EVENT);
-    if (ED.selected && ED.selected.ID) u.searchParams.set("place", ED.selected.ID);
-    window.open(u.toString(), "ets-preview");
+    if (!site && ED.selected && ED.selected.ID) u.searchParams.set("place", ED.selected.ID);
+    window.open(u.toString(), site ? "ets-preview-site" : "ets-preview");
   };
   function badge() {
     const s = ED.data.site, place = s.PLACE || "Your Map";

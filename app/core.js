@@ -950,7 +950,7 @@
     ? '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>'
     : '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>', () => setNight(!NIGHT), "daynight");
   RENDER.mapstyle = () => DATA.map.backdrop ? null : roundBtn(L("mapStyle"), '<path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path>', e => openMapStyleMenu(e.currentTarget));
-  RENDER.aerial = () => !yes(SITE.AERIAL_BUTTON, true) ? null : roundBtn(L("aerial"), '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path>', () => { setBaseStyle(STYLE_MODE === "aerial" ? "standard" : "aerial"); store.set("mapstyle", STYLE_MODE); });
+  RENDER.aerial = () => (!yes(SITE.AERIAL_BUTTON, true) || DATA.map.backdrop) ? null : roundBtn(L("aerial"), '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path>', () => { setBaseStyle(STYLE_MODE === "aerial" ? "standard" : "aerial"); store.set("mapstyle", STYLE_MODE); });
   RENDER.more = () => { const items = zoneList("MORE").filter(n => MENU_ITEMS[n] && MENU_ITEMS[n].show()); return items.length ? roundBtn(L("more"), '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>', e => openMoreMenu(e.currentTarget, items)) : null; };
   RENDER.home = () => roundBtn(L("home"), '<path d="M4 11l8-7 8 7"></path><path d="M6 10v10h12V10"></path>', () => { closeMenus(); if (SHEET.state !== "closed") closeSheet(); OPEN_GROUP = null; GROUP_VIEW = null; refreshMarkerVisibility(); goHome(true); });
   RENDER.share = () => roundBtn(L("shareMap"), ICON.share, () => shareLink(null));
@@ -1001,7 +1001,7 @@
     about: { show: () => !!(SITE.EVENT_TEXT || SITE.EVENT_TITLE), label: () => SITE.EVENT_BUTTON || L("about"), run: openAbout },
     categories: { show: () => DATA.cats.size > 1, label: () => L("categories"), run: () => openCategoryMenu($("zoneRight"), [...DATA.cats.values()]) },
     tags: { show: () => DATA.items.some(i => i.tagList.length), label: () => L("tags") + (TAG_ON.size ? " · " + TAG_ON.size : ""), run: () => openTagMenu($("zoneRight")) },
-    mapstyle: { show: () => true, label: () => L("mapStyle"), run: () => openMapStyleMenu($("zoneRight")) },
+    mapstyle: { show: () => !DATA.map.backdrop, label: () => L("mapStyle"), run: () => openMapStyleMenu($("zoneRight")) },   // a floor plan has no other map styles
     home: { show: () => true, label: () => L("home"), run: () => RENDER.home().click() },
     daynight: { show: () => true, label: () => NIGHT ? L("dayMode") : L("nightMode"), run: () => setNight(!NIGHT) },
     list: { show: () => DATA.items.length > 0, label: () => L("placeList"), run: openPlaceList },
@@ -1297,6 +1297,7 @@
       if (target) goTo(target, viaQR ? "qr" : "view"); else if (!DATA.items.length && !DATA.happenings.length) openAbout();
       else if (tagParam.length) setTags(tagParam);         // a ?tag= link opens on just those places
       STARTED = true; STARTERS.splice(0).forEach(f => { try { f(); } catch (e) { warn(e.message); } });
+      bridge();
       // the welcome screen: skipped in embeds, safe mode, and for visitors who arrive by a QR code or a shared link
       if (!SAFE && !EMBED && Q.get("intro") !== "0" && (Q.get("intro") === "1" || (!deep && !Q.get("event") && yes(SITE.WELCOME, true) && DATA.items.length))) loadFeature("welcome");
     };
@@ -1309,6 +1310,33 @@
     if (EVENT) document.body.dataset.event = EVENT.name;
     if (DEBUG) showDebug();
     window.ETS = { SITE, DATA, map: () => map, problems, openCard, goTo };
+  }
+  /* ---------- 9. Talking to the page this map is embedded in ----------
+     Only when the map is inside another page (an iframe). The page can send:
+       { ets: 1, cmd: "show",  id: "ITEM_ID" }   open a place (switches floors on an indoor plan)
+       { ets: 1, cmd: "tour",  id: "TOUR_ID" }   start a tour        ("tourInfo" shows its overview instead)
+       { ets: 1, cmd: "floor", id: "ground" }    change floors
+       { ets: 1, cmd: "home" } / { ets: 1, cmd: "close" }
+     and hears back { ets: 1, type: "ready" | "open" | "floor", ... }. Commands only move the visitor around the map,
+     and only the page that holds this map can send them. Everything reported back is already public in data/. */
+  function bridge() {
+    if (window.parent === window) return;
+    const post = m => { try { window.parent.postMessage(Object.assign({ ets: 1 }, m), "*"); } catch (e) { /* fine */ } };
+    window.addEventListener("message", e => {
+      if (e.source !== window.parent) return;
+      const m = e.data; if (!m || m.ets !== 1 || typeof m.cmd !== "string") return;
+      const id = m.id == null ? "" : String(m.id), T = window.ETSTours;
+      if (m.cmd === "show") { const it = DATA.byId.get(id); if (it) { closeMenus(); goTo(it, "view"); } else warn("The page asked for " + id + ", which isn't on this map."); }
+      else if (m.cmd === "tour" || m.cmd === "tourInfo") { if (T && T.has(id)) { closeMenus(); if (m.cmd === "tour") T.start(id); else T.overview(id); } else warn("The page asked for tour " + id + ", which isn't on this map."); }
+      else if (m.cmd === "floor") { if (window.ETSInterior) window.ETSInterior.setFloor(id); }
+      else if (m.cmd === "home") { closeMenus(); closeSheet(); goHome(true); }
+      else if (m.cmd === "close") closeSheet();
+    });
+    document.addEventListener("ets:goto", e => post({ type: "open", id: e.detail.item.ID }));
+    document.addEventListener("ets:floor", e => post({ type: "floor", id: e.detail.id, name: e.detail.name }));
+    post({ type: "ready", place: SITE.PLACE || "", items: DATA.items.length,
+      tours: window.ETSTours ? window.ETSTours.list.map(t => ({ id: t.id, title: t.title, type: t.type })) : [],
+      floors: window.ETSInterior ? window.ETSInterior.floors.map(f => ({ id: f.id, name: f.name })) : [] });
   }
   start().catch(e => { warn("The map couldn't start: " + e.message); console.error(e); });
 })();
