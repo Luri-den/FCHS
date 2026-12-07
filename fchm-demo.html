@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fayette County Historical Museum — Concept Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#6e2a1f; --primary-ink:#fff; --accent:#c9973f; --bg:#f5efe4; --paper:#fffdf8;
+  --ink:#1f1c1a; --muted:#645d55; --line:#e4dacb; --radius:16px; --ok:#2f7d4a; --no:#a3352a;
+  --display:'Fraunces', Georgia, 'Times New Roman', serif;
+  --body:'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,42px);font-weight:700}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.sub{color:var(--muted);max-width:640px;margin:10px 0 0}
+.concept{background:#1f1c1a;color:#f3efe6;font-size:13px;text-align:center;padding:7px 14px}
+.concept b{color:var(--accent)}
+
+/* header */
+header.site{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;min-width:0}
+.brand .mark{width:40px;height:40px;border-radius:11px;background:var(--primary);display:grid;place-items:center;flex:none}
+.brand .mark svg{width:24px;height:24px}
+.brand .name{font-family:var(--display);font-weight:800;font-size:19px;line-height:1.05}
+.brand .name small{display:block;font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+nav.main{display:flex;gap:4px}
+nav.main a{text-decoration:none;font-weight:600;font-size:15px;padding:9px 13px;border-radius:999px;white-space:nowrap}
+nav.main a:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+nav.main a.cta{background:var(--primary);color:var(--primary-ink)}
+.hdr-r{display:flex;align-items:center;gap:6px}
+.callbtn{display:none;width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--primary-ink);place-items:center}
+.callbtn svg{width:20px;height:20px}
+.burger{display:none;background:none;border:0;width:44px;height:44px;border-radius:12px;cursor:pointer}
+.burger span{display:block;width:22px;height:2px;background:var(--ink);margin:5px auto;transition:.25s}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:color-mix(in srgb,var(--primary) 12%,var(--bg))}
+.hero .art,.hero .photo{position:absolute;inset:0}
+.hero .art svg{width:100%;height:100%}
+.hero .photo{background-size:cover;background-position:center}
+.hero .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.15))}
+.hero.has-photo .htext{color:#fff}
+.hero.has-photo .htext .eyebrow{color:#fff}
+.hgrid{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:64px 0 72px}
+.hero h1{font-size:clamp(40px,5.6vw,68px);font-weight:800}
+.hero .htext p{font-size:19px;margin:16px 0 22px;max-width:520px}
+.status{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 15px 8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.08);margin-top:6px}
+.status i{width:11px;height:11px;border-radius:50%;background:var(--no);box-shadow:0 0 0 4px color-mix(in srgb,var(--no) 22%,transparent)}
+.status.open i{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ok) 10%,transparent)}}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;padding:13px 21px;border-radius:999px;border:2px solid transparent;font-size:16px;cursor:pointer;font-family:var(--body)}
+.btn.solid{background:var(--primary);color:var(--primary-ink)}
+.btn.ghost{border-color:currentColor;background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.hero.has-photo .btn.ghost{background:transparent}
+
+/* visit card */
+.visit{background:var(--paper);border-radius:20px;box-shadow:0 16px 40px rgba(40,25,15,.14);border:1px solid var(--line);overflow:hidden}
+.visit .vh{background:var(--primary);color:var(--primary-ink);padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.visit .vh b{font-family:var(--display);font-size:22px}
+.visit .vh span{font-size:13px;font-weight:700;background:var(--accent);color:#1f1c1a;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.visit .vb{padding:18px 22px 22px}
+.hours{width:100%;border-collapse:collapse;font-size:15.5px}
+.hours td{padding:6px 0;border-bottom:1px dashed var(--line)}
+.hours td:last-child{text-align:right;font-weight:600}
+.hours tr.today td{font-weight:800;color:var(--primary)}
+.hours tr.today td:first-child::after{content:" · Today";font-weight:700;font-size:12px;color:var(--accent)}
+.hours tr.shut td:last-child{color:var(--muted);font-weight:500}
+.closure{background:color-mix(in srgb,var(--no) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--no) 30%,transparent);color:var(--no);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
+.vnote{font-size:14px;color:var(--muted);margin:10px 0 0}
+.vrow{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-size:15.5px}
+.vrow svg{width:20px;height:20px;flex:none;stroke:var(--primary);margin-top:2px}
+.vrow a{font-weight:700;color:var(--primary);text-decoration:none}
+.vrow div,.card dd{white-space:pre-line}
+.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.vbtns .btn{justify-content:center;padding:12px 10px;font-size:15px}
+.vbtns .btn.ghost{color:var(--primary)}
+
+section.block{padding:80px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+
+/* interior map */
+.mapbox{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(40,25,15,.07)}
+.mapbox iframe{display:block;width:100%;height:620px;border:0}
+.mapbox.tall iframe{height:80vh}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);flex-wrap:wrap}
+.mapbar a{font-weight:700;color:var(--primary);text-decoration:none}
+.placeholder{position:relative;height:440px;display:grid;place-items:center;text-align:center;padding:20px}
+.placeholder svg.plan{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.placeholder .msg{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 22px;max-width:360px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.placeholder .msg b{font-family:var(--display);font-size:22px;display:block;margin-bottom:4px}
+.placeholder .msg p{margin:0;color:var(--muted);font-size:15px}
+
+/* events */
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.event{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;gap:16px}
+.date{flex:none;align-self:flex-start;width:64px;text-align:center;border-radius:12px;background:var(--primary);color:var(--primary-ink);padding:8px 0}
+.date .m{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.date .d{font-family:var(--display);font-size:30px;font-weight:800;line-height:1}
+.event h3{font-size:20px}
+.event .meta{font-size:14px;color:var(--muted);margin:4px 0 6px}
+.event p{margin:0;font-size:15px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;font-family:var(--body)}
+.empty{color:var(--muted);font-style:italic}
+.more{display:inline-flex;margin-top:22px;font-weight:700;color:var(--primary);text-decoration:none}
+
+/* exhibits */
+.exhibits{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ex{background:var(--paper);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.ex .pic{aspect-ratio:16/10;background-size:cover;background-position:center;display:grid;place-items:center}
+.ex .pic svg{width:60px;height:60px;stroke:#fff;opacity:.92}
+.ex .txt{padding:16px 18px 20px}
+.ex h3{font-size:21px}
+.ex p{margin:7px 0 0;font-size:15px;color:var(--muted)}
+.swipe-hint{display:none}
+
+/* tours */
+.tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tour{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:8px}
+.tour h3{font-size:21px}
+.tour p{margin:0;font-size:15px;color:var(--muted)}
+.tour .n{font-size:13px;font-weight:700;color:var(--primary);letter-spacing:.04em;text-transform:uppercase}
+.tour .btn{align-self:flex-start;margin-top:6px;padding:10px 18px;font-size:15px}
+.ex .go{margin-top:12px;background:none;border:0;padding:0;font:700 15px var(--body);color:var(--primary);cursor:pointer}
+.ex .go:hover{text-decoration:underline}
+/* sites */
+.sites{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.site-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;border-top:5px solid var(--accent)}
+.site-card h3{font-size:21px}
+.site-card .when{font-size:14px;font-weight:700;color:var(--primary);margin-top:6px}
+.site-card p{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.site-card .addr{margin-top:10px;font-size:14px;font-weight:600}
+
+/* support */
+.support{background:var(--primary);color:var(--primary-ink)}
+.support .eyebrow{color:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
+.col{background:color-mix(in srgb,var(--primary-ink) 9%,transparent);border-radius:var(--radius);padding:24px}
+.col h3{font-size:22px;margin-bottom:8px}
+.col p{margin:0;opacity:.92;font-size:15.5px}
+.linkbtn{margin-top:26px}
+.linkbtn .btn{background:var(--accent);color:#1f1c1a}
+
+/* contact & footer */
+.contact{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 18px}
+.card dt{font-weight:700;font-size:14px;color:var(--muted)}
+.card dd{margin:0}
+.card dd a{color:var(--primary);font-weight:600}
+footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.foot{display:grid;gap:6px}
+.foot .fl a{color:var(--primary);font-weight:600;text-decoration:none}
+.back{display:inline-block;margin-bottom:18px;font-weight:700;text-decoration:none;color:var(--primary)}
+.view{min-height:70vh}
+
+@media (max-width:900px){
+  body{font-size:16px}
+  .concept{font-size:11.5px;padding:6px 12px}
+  .burger,.callbtn{display:grid}
+  .burger{display:block}
+  .brand .name{font-size:16.5px}
+  .brand .name small{font-size:9.5px;letter-spacing:.07em}
+  nav.main{position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 16px 18px;gap:2px;display:none}
+  nav.main.open{display:flex}
+  nav.main a{padding:14px;font-size:17px}
+  .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger.open span:nth-child(2){opacity:0}
+  .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .hgrid{grid-template-columns:1fr;gap:26px;padding:34px 0 40px}
+  .hero h1{font-size:clamp(34px,9.5vw,46px)}
+  .hero .htext p{font-size:16.5px;margin:12px 0 14px}
+  .hero .htext .btns{display:none}
+  .visit .vh{padding:14px 18px}
+  .visit .vh b{font-size:19px;white-space:nowrap}
+  .visit .vh span{font-size:12px;padding:3px 9px}
+  .visit .vb{padding:14px 18px 18px}
+  section.block{padding:50px 0}
+  .mapbox iframe{height:72vh}
+  .mapbox.tall iframe{height:85vh}
+  .placeholder{height:340px}
+  .exhibits{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -22px;padding:0 22px 6px;scrollbar-width:none}
+  .exhibits::-webkit-scrollbar{display:none}
+  .ex{flex:0 0 78%;scroll-snap-align:start}
+  .ex .pic{aspect-ratio:16/8}
+  .swipe-hint{display:block;font-size:13px;color:var(--muted);margin-top:8px;text-align:right}
+  .sites,.cols,.contact{grid-template-columns:1fr}
+  .cols{gap:12px}
+  .col{padding:18px}
+  .event{padding:14px;gap:12px}
+}
+
+/* ===== EDITOR ===== */
+.edit-fab{position:fixed;right:20px;bottom:20px;z-index:60;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:14px 20px;font:700 15px var(--body);display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}
+.edit-fab svg{width:18px;height:18px}
+html[data-locked] .edit-fab{display:none}
+body.editing [data-edit]{outline:2px dashed color-mix(in srgb,var(--accent) 85%,transparent);outline-offset:3px;border-radius:4px;cursor:text}
+body.editing [data-edit]:focus{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+body.editing [data-item]{cursor:pointer;position:relative}
+body.editing [data-item]:hover{outline:3px solid var(--accent);outline-offset:2px}
+body.editing [data-item]::after{content:"Click to edit";position:absolute;right:10px;bottom:10px;background:var(--accent);color:#1f1c1a;font:700 11px var(--body);padding:3px 8px;border-radius:999px;opacity:0;transition:.15s}
+body.editing [data-item]:hover::after{opacity:1}
+body.editing{padding-right:400px}
+body.editing.panel-min{padding-right:0}
+.panel{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:100%;background:#fff;z-index:65;box-shadow:-10px 0 40px rgba(0,0,0,.15);display:none;flex-direction:column;font-family:var(--body);color:#1f1c1a;font-size:15px}
+body.editing .panel{display:flex}
+body.editing.panel-min .panel{transform:translateY(calc(100% - 56px))}
+.panel .ph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #eee}
+.panel .saved{font-size:12px;color:#2f7d4a;font-weight:600}
+.panel .x{border:0;background:#f1f1f1;border-radius:10px;padding:8px 12px;font:600 14px var(--body);cursor:pointer}
+.tabs{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid #eee;overflow-x:auto}
+.tabs button{border:0;background:none;padding:8px 12px;border-radius:999px;font:600 14px var(--body);cursor:pointer;white-space:nowrap;color:#444}
+.tabs button.on{background:#1f1c1a;color:#fff}
+.pbody{flex:1;overflow:auto;padding:16px}
+.help{font-size:13px;color:#666;margin:0 0 14px;background:#f7f4ee;padding:10px 12px;border-radius:10px}
+.ptitle{font-weight:700;margin:18px 0 8px}
+details.item{border:1px solid #e6e6e6;border-radius:12px;margin-bottom:10px;background:#fff}
+details.item[open]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+details.item summary{padding:12px 14px;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.item summary::-webkit-details-marker{display:none}
+details.item summary small{color:#888;font-weight:500}
+.fields{padding:0 14px 14px;display:grid;gap:10px}
+.fields label,.flabel{display:grid;gap:4px;font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.05em}
+.fields input,.fields textarea,.fields select,.flabel input,.flabel select{font:15px var(--body);padding:9px 11px;border:1px solid #d9d9d9;border-radius:9px;text-transform:none;letter-spacing:0;font-weight:400;color:#1f1c1a;width:100%}
+.fields textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pbtn{border:1px solid #d6d6d6;background:#fff;border-radius:10px;padding:10px 14px;font:600 14px var(--body);cursor:pointer;color:#1f1c1a}
+.pbtn.primary{background:#1f1c1a;color:#fff;border-color:#1f1c1a}
+.pbtn.danger{color:#b3261e;border-color:#f0c9c6}
+.pbtn.wide{width:100%;margin-bottom:10px;text-align:left}
+.hrow{display:grid;grid-template-columns:92px 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px;font-size:14px}
+.hrow input[type=time]{font:14px var(--body);padding:7px;border:1px solid #d9d9d9;border-radius:8px;width:100%}
+.hrow input:disabled{opacity:.35}
+.hrow label{font-size:12px;display:flex;gap:4px;align-items:center;white-space:nowrap}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.sw{border:2px solid #e6e6e6;border-radius:12px;padding:10px;cursor:pointer;background:#fff;text-align:left;font:600 14px var(--body)}
+.sw.on{border-color:#1f1c1a}
+.sw .dots{display:flex;gap:4px;margin-bottom:6px}
+.sw .dots i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.1)}
+.colorrow{display:flex;gap:12px;margin-bottom:18px}
+.colorrow label{flex:1;display:grid;gap:4px;font-size:12px;font-weight:700;color:#555;text-transform:uppercase}
+.colorrow input{width:100%;height:42px;border:1px solid #ddd;border-radius:9px;padding:2px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:#1f1c1a;color:#fff;padding:12px 18px;border-radius:12px;font:600 14px var(--body);opacity:0;transition:.25s;z-index:90;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:900px){
+  body.editing{padding-right:0}
+  .panel{width:100%;top:auto;height:62vh;border-radius:18px 18px 0 0;transition:transform .25s}
+  .edit-fab{right:14px;bottom:14px}
+  body.editing .edit-fab{bottom:calc(62vh + 12px)}
+  body.editing.panel-min .edit-fab{bottom:70px}
+}
+</style>
+</head>
+<body>
+
+<div class="concept"><b>Concept demo</b> — not an official Historic Connersville, Inc. website. Hours and contact details come from the museum's public listings; events marked "Sample" are placeholders.</div>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="#home">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 10h16M12 3l9 7H3z"/><path d="M6 10v11M10 10v11M14 10v11M18 10v11"/></svg></span>
+      <span class="name"><span data-edit="brand" data-single></span><small data-edit="brandSub" data-single></small></span>
+    </a>
+    <div class="hdr-r">
+      <a class="callbtn" id="callBtn" href="#" aria-label="Call the museum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
+      <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+    <nav class="main">
+      <a href="#visit">Visit</a>
+      <a href="#map">Museum Map</a>
+      <a href="#exhibits">Exhibits</a>
+      <a href="#events">Events</a>
+      <a href="#support">Support</a>
+      <a href="#contact" class="cta">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="home">
+<section class="hero" id="visit">
+  <div class="art" id="heroArt">
+    <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="1290" cy="120" r="60" style="fill:var(--accent);opacity:.5"/>
+      <path d="M0 380 C 260 330, 520 360, 800 330 S 1200 300, 1440 330 V620 H0Z" style="fill:var(--primary);opacity:.13"/>
+      <g style="fill:var(--primary)" opacity=".22">
+        <rect x="860" y="190" width="300" height="300"/>
+        <rect x="1160" y="250" width="200" height="240"/>
+        <rect x="960" y="140" width="100" height="50"/>
+      </g>
+      <g style="fill:var(--paper)" opacity=".75">
+        <path d="M900 300 v-36 a22 22 0 0 1 44 0 v36z"/><path d="M970 300 v-36 a22 22 0 0 1 44 0 v36z"/><path d="M1040 300 v-36 a22 22 0 0 1 44 0 v36z"/><path d="M1110 300 v-36 a22 22 0 0 1 44 0 v36z" opacity="0"/>
+        <path d="M900 400 v-36 a22 22 0 0 1 44 0 v36z"/><path d="M970 400 v-36 a22 22 0 0 1 44 0 v36z"/><path d="M1040 400 v-36 a22 22 0 0 1 44 0 v36z"/>
+        
+      </g>
+      <path d="M0 500 C 360 470, 720 520, 1080 490 S 1360 480, 1440 490 V620 H0Z" style="fill:#6f98ad;opacity:.45"/>
+      <path d="M0 540 C 300 520, 640 560, 980 535 S 1320 530, 1440 540 V620 H0Z" style="fill:var(--primary);opacity:.8"/>
+      <path d="M180 505 h150 l-18 16 h-114z" style="fill:var(--primary)" opacity=".75"/>
+    </svg>
+  </div>
+  <div class="photo" id="heroPhoto" hidden></div>
+  <div class="wrap">
+    <div class="hgrid">
+      <div class="htext">
+        <div class="eyebrow" data-edit="heroEyebrow" data-single></div>
+        <h1 data-edit="heroTitle"></h1>
+        <p data-edit="heroSub"></p>
+        <div class="status" id="statusPill"><i></i><span></span></div>
+        <div class="btns">
+          <a href="#map" class="btn solid"><span data-edit="ctaMap" data-single></span> →</a>
+          <a href="#exhibits" class="btn ghost"><span data-edit="ctaEx" data-single></span></a>
+        </div>
+      </div>
+      <aside class="visit" aria-label="Hours and contact">
+        <div class="vh"><b>Plan your visit</b><span data-edit="admission" data-single></span></div>
+        <div class="vb">
+          <div id="closureNote" hidden class="closure"></div>
+          <table class="hours" id="hoursTable"></table>
+          <p class="vnote" data-edit="hoursNote"></p>
+          <div class="vrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div data-edit="address"></div></div>
+          <div class="vrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><a id="phoneLink" href="#"><span data-edit="phone" data-single></span></a></div>
+          <div class="vbtns">
+            <a class="btn solid" id="dirBtn" href="#" target="_blank" rel="noopener">Directions</a>
+            <a class="btn ghost" id="callBtn2" href="#">Call</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="map">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Inside the museum</div><h2 data-edit="mapTitle" data-single></h2><p class="sub" data-edit="mapSub"></p></div></div>
+    <div class="mapbox" id="mapBox"></div>
+  </div>
+</section>
+
+<section class="block" id="tours" style="padding-top:0" hidden>
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Self-guided tours</div><h2 data-edit="toursTitle" data-single></h2><p class="sub" data-edit="toursSub"></p></div></div>
+    <div class="tours" id="tourList"></div>
+  </div>
+</section>
+
+<section class="block" id="exhibits" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Exhibits</div><h2 data-edit="exTitle" data-single></h2><p class="sub" data-edit="exSub"></p></div></div>
+    <div class="exhibits" id="exList"></div>
+    <div class="swipe-hint">Swipe for more →</div>
+  </div>
+</section>
+
+<section class="block" id="events" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Calendar</div><h2 data-edit="eventsTitle" data-single></h2><p class="sub" data-edit="eventsSub"></p></div></div>
+    <div class="events" id="eventList"></div>
+    <div id="eventsMore"></div>
+  </div>
+</section>
+
+<section class="block" id="sites" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Historic Connersville</div><h2 data-edit="sitesTitle" data-single></h2><p class="sub" data-edit="sitesSub"></p></div></div>
+    <div class="sites" id="siteList"></div>
+  </div>
+</section>
+
+<section class="block support" id="support">
+  <div class="wrap">
+    <div class="eyebrow">Support the museum</div>
+    <h2 data-edit="supTitle" data-single></h2>
+    <div class="cols">
+      <div class="col"><h3 data-edit="c1h" data-single></h3><p data-edit="c1p"></p></div>
+      <div class="col"><h3 data-edit="c2h" data-single></h3><p data-edit="c2p"></p></div>
+      <div class="col"><h3 data-edit="c3h" data-single></h3><p data-edit="c3p"></p></div>
+    </div>
+    <div class="linkbtn" id="extraLink"></div>
+  </div>
+</section>
+
+<section class="block" id="contact">
+  <div class="wrap contact">
+    <div><div class="eyebrow">Contact</div><h2 data-edit="contactTitle" data-single></h2><p class="sub" data-edit="contactBody"></p></div>
+    <div class="card"><dl>
+      <dt>Museum</dt><dd data-edit="address2"></dd>
+      <dt>Mail</dt><dd data-edit="mail"></dd>
+      <dt>Phone</dt><dd><a id="phoneLink2" href="#"></a></dd>
+      <dt>Hours</dt><dd id="hoursSummary"></dd>
+    </dl></div>
+  </div>
+</section>
+</main>
+
+<main id="view-events" class="view" hidden>
+  <section class="block">
+    <div class="wrap">
+      <a class="back" href="#home">← Home</a>
+      <div class="head"><div><div class="eyebrow">Calendar</div><h2>All upcoming events</h2></div></div>
+      <div class="events" id="eventsAll"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap foot">
+  <div class="fl"><span id="footHours"></span> · <a id="footPhone" href="#"></a></div>
+  <div data-edit="footer"></div>
+</div></footer>
+
+<!-- ===== Editor ===== -->
+<button class="edit-fab" id="editFab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Edit this site</span></button>
+<aside class="panel" id="panel" aria-label="Site editor">
+  <div class="ph"><div><b>Site editor</b> <span class="saved" id="savedNote"></span></div><div><button class="x" id="minBtn">Hide</button> <button class="x" id="doneBtn">Done</button></div></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="visit" class="on">Hours &amp; Map</button>
+    <button data-tab="events">Events</button>
+    <button data-tab="exhibits">Exhibits</button>
+    <button data-tab="sites">Sites</button>
+    <button data-tab="look">Look</button>
+    <button data-tab="save">Save &amp; Share</button>
+  </div>
+  <div class="pbody" id="pbody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script id="site-data" type="application/json">null</script>
+<script>
+(function(){
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DEFAULT={
+  theme:'brick', custom:null, heroPhoto:null,
+  mapUrl:'', mapTall:false, exFromMap:true, exCategory:'EXHIBIT', linkUrl:'', linkLabel:'Watch our videos',
+  hours:DAYS.map(d=>({day:d, closed:!['Saturday','Sunday'].includes(d), open:'10:00', close:'15:00'})),
+  closures:[],
+  text:{
+    brand:'Fayette County Historical Museum', brandSub:'Historic Connersville, Inc.',
+    heroEyebrow:'Connersville, Indiana · Free admission',
+    heroTitle:"Fayette County's story, under one roof.",
+    heroSub:'Native American artifacts, a pioneer cabin, the Whitewater Canal and the cars and carriages Connersville built.',
+    ctaMap:'Explore the museum map', ctaEx:'See the exhibits',
+    admission:'Free · donations welcome',
+    hoursNote:'Group tours are available outside regular hours. Call to arrange one.',
+    address:'200 West 5th Street\nConnersville, IN 47331', phone:'(765) 825-0946',
+    mapTitle:'Find your way around', mapSub:'Tap a room or exhibit to learn what’s there before you visit, or use it as a guide while you walk through.',
+    toursTitle:'Walk it your way', toursSub:'Pick a tour and the map leads you room by room. Go at your own pace.',
+    exTitle:"What you'll see", exSub:'The museum covers every era of Fayette County, from its first people to its factories.',
+    eventsTitle:'Coming up', eventsSub:'Special openings, programs and community events.',
+    sitesTitle:'Three historic sites', sitesSub:'Historic Connersville, Inc. cares for the museum and two other historic buildings.',
+    supTitle:'An all-volunteer museum',
+    c1h:'Become a member', c1p:'Individual $25 · Family $35 per year. Dues keep the doors open and the exhibits growing.',
+    c2h:'Donate', c2p:'The museum is funded entirely by dues and donations. Every gift helps preserve Fayette County’s history.',
+    c3h:'Volunteer', c3p:'Greet visitors, help with exhibits or research the collection. Stop by on a weekend or give us a call.',
+    contactTitle:'Get in touch', contactBody:'Questions about a visit, a group tour, a donation or your family’s history? Call during open hours or write to us.',
+    address2:'200 West 5th Street, Connersville, IN 47331', mail:'P.O. Box 197, Connersville, IN 47331',
+    footer:'Concept site prepared as a demonstration. Historic Connersville, Inc.'
+  },
+  events:[
+    {id:'e1',title:'Holiday Weekend at the Museum',date:'2026-12-12',time:'10 AM – 3 PM',where:'Fayette County Historical Museum',desc:'See the exhibits dressed for the season.',tag:'Sample'},
+    {id:'e2',title:'Canal House Open Day',date:'2027-04-17',time:'',where:'Canal House',desc:'Tour the 1842 headquarters of the Whitewater Canal Company.',tag:'Sample'},
+    {id:'e3',title:'Family History Afternoon',date:'2027-05-15',time:'1 – 3 PM',where:'Fayette County Historical Museum',desc:'Bring your questions about Fayette County ancestors.',tag:'Sample'},
+    {id:'e4',title:'Built in Connersville Day',date:'2027-06-12',time:'',where:'Fayette County Historical Museum',desc:'A closer look at the cars and carriages made in Connersville.',tag:'Sample'}
+  ],
+  exhibits:[
+    {id:'x1',name:'Native American Artifacts',icon:'arrowhead',desc:'Tools and objects from the people who lived along the Whitewater River long before Connersville.',img:null},
+    {id:'x2',name:'Pioneer Life & Log Cabin',icon:'cabin',desc:'A pioneer cabin and the everyday things Fayette County’s early settlers lived with.',img:null},
+    {id:'x3',name:'Whitewater Canal',icon:'boat',desc:'Artifacts from the canal era, when Connersville was tied to the Ohio River by water.',img:null},
+    {id:'x4',name:'Built in Connersville',icon:'car',desc:'Horse-drawn vehicles and automobiles made here, including a rare 1924 McFarlan.',img:null},
+    {id:'x5',name:'Industry & Manufacturing',icon:'factory',desc:'The factories and workers that made Connersville an industrial town.',img:null}
+  ],
+  sites:[
+    {id:'s1',name:'Fayette County Historical Museum',when:'Sat & Sun, 10 AM – 3 PM',desc:'Displays covering every part of the county’s history.',addr:'200 West 5th Street'},
+    {id:'s2',name:'Canal House',when:'Open at various times during the year',desc:'Built in 1842 as the headquarters of the Whitewater Canal Company.',addr:''},
+    {id:'s3',name:'1st Ward Hose House',when:'Call for visiting times',desc:'A historic fire hose house cared for by Historic Connersville.',addr:''}
+  ]
+};
+const THEMES={
+  brick:{label:'Brick',primary:'#6e2a1f',accent:'#c9973f',bg:'#f5efe4'},
+  canal:{label:'Canal',primary:'#1f4e5f',accent:'#d9a441',bg:'#f2f0ea'},
+  archive:{label:'Archive',primary:'#3a3a32',accent:'#b8863b',bg:'#f3eee3'},
+  meadow:{label:'Meadow',primary:'#3d5f2f',accent:'#d98a3a',bg:'#f3f2e8'}
+};
+const ICONS={
+  arrowhead:'<path d="M12 2 5 14l7 8 7-8z"/><path d="M12 8v8"/>',
+  cabin:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M5 14h14M5 17h14"/>',
+  boat:'<path d="M3 15h18l-3 4H6z"/><path d="M7 15V9h7v6"/><path d="M14 11h3"/>',
+  car:'<path d="M3 16v-3l2-5h11l3 5h2v3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  factory:'<path d="M3 21V10l6 4V10l6 4V5h4v16z"/>',
+  frame:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/>'
+};
+const GRADS=['#6e2a1f,#b0573f','#1f4e5f,#4b8aa0','#3d5f2f,#7f9d55','#5b4a2f,#b39a5b','#3a3a32,#7a7566'];
+const KEY='fchm-concept-v1';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+
+// ---- load ----
+let embedded=null; try{embedded=JSON.parse($('#site-data').textContent)}catch(e){}
+const REV=embedded&&embedded.rev||'base';
+let state=embedded&&embedded.state?embedded.state:clone(DEFAULT);
+try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rev===REV&&s.state) state=s.state;}catch(e){}
+function fillDefaults(){ for(const k in DEFAULT) if(state[k]===undefined) state[k]=clone(DEFAULT[k]); for(const k in DEFAULT.text) if(state.text[k]==null) state.text[k]=DEFAULT.text[k]; }
+fillDefaults();
+
+let saveTimer;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{localStorage.setItem(KEY,JSON.stringify({rev:REV,state})); note('Saved')}catch(e){note('Not saved: browser storage full or blocked')} },300); }
+function note(t){const n=$('#savedNote'); n.textContent=t; clearTimeout(n._t); n._t=setTimeout(()=>n.textContent='',2000);}
+function toast(t){const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2400);}
+
+// ---- time helpers (museum time = Eastern) ----
+const fmtET=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',weekday:'long',hour:'2-digit',minute:'2-digit',hour12:false});
+function etParts(d){const p={}; fmtET.formatToParts(d).forEach(x=>p[x.type]=x.value); return {day:p.weekday,date:`${p.year}-${p.month}-${p.day}`,mins:(+p.hour%24)*60+(+p.minute)};}
+const toMins=t=>{const [h,m]=(t||'0:0').split(':').map(Number); return h*60+(m||0);};
+function t12(t){const [h,m]=(t||'0:0').split(':').map(Number); const ap=h>=12?'PM':'AM'; const hh=h%12||12; return m?`${hh}:${String(m).padStart(2,'0')} ${ap}`:`${hh} ${ap}`;}
+const hoursFor=day=>state.hours.find(h=>h.day===day);
+const closureOn=date=>state.closures.find(c=>c.date===date);
+function computeStatus(){
+  const now=etParts(new Date());
+  const today=hoursFor(now.day), cl=closureOn(now.date);
+  if(!cl && today && !today.closed){
+    const o=toMins(today.open), c=toMins(today.close);
+    if(now.mins>=o && now.mins<c) return {open:true,text:`Open now · until ${t12(today.close)}`};
+    if(now.mins<o) return {open:false,text:`Closed now · opens today at ${t12(today.open)}`};
+  }
+  for(let i=1;i<=21;i++){
+    const p=etParts(new Date(Date.now()+i*864e5)), h=hoursFor(p.day);
+    if(h && !h.closed && !closureOn(p.date)) return {open:false,text:`Closed${cl?' today':' now'} · opens ${i===1?'tomorrow':p.day} at ${t12(h.open)}`};
+  }
+  return {open:false,text:'Closed · call for hours'};
+}
+function hoursSummary(){
+  const groups=[];
+  state.hours.forEach(h=>{
+    if(h.closed) return;
+    const g=groups[groups.length-1], key=h.open+'-'+h.close;
+    if(g && g.key===key && DAYS.indexOf(g.last)===DAYS.indexOf(h.day)-1){ g.last=h.day; }
+    else groups.push({first:h.day,last:h.day,key,open:h.open,close:h.close});
+  });
+  if(!groups.length) return 'By appointment';
+  return groups.map(g=>`${g.first.slice(0,3)}${g.last!==g.first?'–'+g.last.slice(0,3):''} ${t12(g.open)}–${t12(g.close)}`).join(', ');
+}
+
+// ---- render ----
+function applyTheme(){ const t=state.custom||THEMES[state.theme]||THEMES.brick; const r=document.documentElement.style; r.setProperty('--primary',t.primary); r.setProperty('--accent',t.accent); r.setProperty('--bg',t.bg); }
+function renderText(){
+  $$('[data-edit]').forEach(el=>{ if(document.activeElement!==el) el.textContent=state.text[el.dataset.edit]??''; });
+  updateContact();
+}
+function updateContact(){
+  const tel='tel:'+state.text.phone.replace(/[^\d+]/g,'');
+  ['#phoneLink','#callBtn','#callBtn2','#phoneLink2','#footPhone'].forEach(s=>$(s).href=tel);
+  $('#phoneLink2').textContent=state.text.phone; $('#footPhone').textContent=state.text.phone;
+  $('#dirBtn').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(state.text.address.replace(/\n/g,', '));
+}
+function renderHours(){
+  const now=etParts(new Date());
+  // merge neighboring days with identical hours ("Monday – Friday  Closed")
+  const rows=[];
+  state.hours.forEach(h=>{ const key=h.closed?'x':h.open+'-'+h.close, r=rows[rows.length-1];
+    if(r&&r.key===key){ r.days.push(h.day); } else rows.push({key,days:[h.day],h}); });
+  $('#hoursTable').innerHTML=rows.map(r=>{ const label=r.days.length>1?`${r.days[0]} – ${r.days[r.days.length-1]}`:r.days[0];
+    return `<tr class="${r.days.includes(now.day)?'today':''} ${r.h.closed?'shut':''}"><td>${label}</td><td>${r.h.closed?'Closed':t12(r.h.open)+' – '+t12(r.h.close)}</td></tr>`; }).join('');
+  const st=computeStatus(), pill=$('#statusPill');
+  pill.classList.toggle('open',st.open); pill.querySelector('span').textContent=st.text;
+  const today=etParts(new Date()).date;
+  const upcoming=state.closures.filter(c=>c.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const cn=$('#closureNote');
+  if(upcoming){ const d=parseDate(upcoming.date); cn.hidden=false; cn.textContent=`Closed ${upcoming.date===today?'today':d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${upcoming.note?' — '+upcoming.note:''}`; }
+  else cn.hidden=true;
+  const sum=hoursSummary(); $('#hoursSummary').textContent=sum; $('#footHours').textContent=sum;
+}
+function renderHero(){
+  const hero=$('.hero'), ph=$('#heroPhoto');
+  if(state.heroPhoto){ph.hidden=false; ph.style.backgroundImage=`url(${state.heroPhoto})`; $('#heroArt').hidden=true; hero.classList.add('has-photo');}
+  else{ph.hidden=true; $('#heroArt').hidden=false; hero.classList.remove('has-photo');}
+}
+function safeUrl(u){ u=(u||'').trim(); return /^https?:\/\//i.test(u)?u:''; }
+function renderMap(){
+  const box=$('#mapBox'), url=safeUrl(state.mapUrl);
+  box.classList.toggle('tall',!!state.mapTall);
+  if(url){
+    const src=embedSrc(url), cur=box.querySelector('iframe');
+    if(!cur || cur.getAttribute('src')!==src){
+      mapReady=false; mapQueue=[];
+      box.innerHTML=`<iframe src="${esc(src)}" title="Interactive map of the museum interior" loading="lazy" allow="fullscreen" allowfullscreen></iframe>`;
+    }
+  } else {
+    box.innerHTML=`<div class="placeholder">
+      <svg class="plan" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke-width="3" style="stroke:var(--primary)">
+        <rect x="40" y="40" width="720" height="360" rx="6"/>
+        <path d="M300 40v150M300 260v140M540 40v120M540 230v170M300 220h240M40 220h120M210 220h90"/>
+        <path d="M380 400v-30h40v30" />
+        <g style="fill:var(--accent);stroke:none" opacity=".7"><circle cx="160" cy="120" r="9"/><circle cx="420" cy="110" r="9"/><circle cx="650" cy="300" r="9"/><circle cx="170" cy="320" r="9"/><circle cx="420" cy="320" r="9"/></g>
+      </svg>
+      <div class="msg"><b>Interior map coming soon</b><p>${editing?'Paste the map’s web address in the editor under <strong>Hours &amp; Map</strong>.':'An interactive guide to every room and exhibit will appear here.'}</p></div></div>`;
+  }
+}
+function parseDate(s){const [y,m,d]=(s||'').split('-').map(Number); return y?new Date(y,m-1,d):null;}
+function renderEvents(){
+  const today=etParts(new Date()).date;
+  const list=state.events.filter(e=>e.date&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  $('#eventList').innerHTML=eventCards(list.slice(0,3));
+  $('#eventsAll').innerHTML=eventCards(list);
+  $('#eventsMore').innerHTML=list.length>3?`<a class="more" href="#/events">See all ${list.length} upcoming events →</a>`:'';
+}
+function eventCards(list){
+  return list.length?list.map(e=>{const d=parseDate(e.date); return `<article class="event" data-item="events" data-id="${e.id}">
+    <div class="date"><div class="m">${d.toLocaleString('en-US',{month:'short'})}</div><div class="d">${d.getDate()}</div></div>
+    <div><h3>${esc(e.title)}${e.tag?`<span class="tag">${esc(e.tag)}</span>`:''}</h3>
+    <div class="meta">${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${e.time?' · '+esc(e.time):''}${e.where?' · '+esc(e.where):''}</div>
+    <p>${esc(e.desc)}</p></div></article>`;}).join(''):'<p class="empty">No upcoming events right now. Check back soon.</p>';
+}
+function exFromMap(){ return state.exFromMap && MAPDATA && MAPDATA.exhibits && MAPDATA.exhibits.length ? MAPDATA.exhibits : null; }
+function renderExhibits(){
+  const fromMap=exFromMap();
+  if(fromMap){
+    $('#exList').innerHTML=fromMap.map((x,i)=>{
+      const bg=x.photo?`background-image:url(${esc(x.photo)})`:`background-image:linear-gradient(135deg,${GRADS[i%GRADS.length]})`;
+      const icon=x.photo?'':`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS.frame}</svg>`;
+      return `<article class="ex" data-map-item="${esc(x.id)}"><div class="pic" style="${bg}">${icon}</div><div class="txt"><h3>${esc(x.name)}</h3>${x.text?`<p>${esc(x.text)}</p>`:''}<button class="go" data-show="${esc(x.id)}">See it on the map →</button></div></article>`;
+    }).join('');
+    return;
+  }
+  $('#exList').innerHTML=state.exhibits.map((x,i)=>{
+    const bg=x.img?`background-image:url(${x.img})`:`background-image:linear-gradient(135deg,${GRADS[i%GRADS.length]})`;
+    const icon=x.img?'':`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[x.icon]||ICONS.frame}</svg>`;
+    return `<article class="ex" data-item="exhibits" data-id="${x.id}"><div class="pic" style="${bg}">${icon}</div><div class="txt"><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p></div></article>`;
+  }).join('')||'<p class="empty">No exhibits listed yet.</p>';
+}
+function renderSites(){
+  $('#siteList').innerHTML=state.sites.map(s=>`<article class="site-card" data-item="sites" data-id="${s.id}"><h3>${esc(s.name)}</h3>${s.when?`<div class="when">${esc(s.when)}</div>`:''}<p>${esc(s.desc)}</p>${s.addr?`<div class="addr">📍 ${esc(s.addr)}</div>`:''}</article>`).join('');
+}
+function renderTours(){
+  const list=MAPDATA&&MAPDATA.tours||[];
+  $('#tours').hidden=!list.length;
+  $('#tourList').innerHTML=list.map(t=>`<article class="tour"><div class="n">${t.type==='trail'?'Trail':'Tour'}${t.stops?` · ${t.stops} stops`:''}</div><h3>${esc(t.title)}</h3>${t.text?`<p>${esc(t.text)}</p>`:''}<button class="btn solid" data-tour="${esc(t.id)}">Start this ${t.type==='trail'?'trail':'tour'} →</button></article>`).join('');
+}
+
+/* ---- reading the map's own files, so exhibits and tours are written in one place: the map editor ---- */
+let MAPDATA=null, mapLoadTimer;
+function parseCSV(text){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){row.push(f);f='';} else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; } else f+=c; }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  const head=(rows.shift()||[]).map(h=>h.trim());
+  return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||'').trim()])));
+}
+async function getText(url){ try{ const r=await fetch(url,{cache:'no-cache'}); return r.ok?await r.text():null; }catch(e){ return null; } }
+async function getCSV(url){ const t=await getText(url); return t?parseCSV(t):[]; }
+async function getJSON(url){ const t=await getText(url); try{ return t?JSON.parse(t):null; }catch(e){ return null; } }
+const clip=(s,n)=>{ s=String(s||'').replace(/\s+/g,' ').trim(); return s.length>n?s.slice(0,n-1).replace(/\s\S*$/,'')+'…':s; };
+async function loadMapData(){
+  const url=safeUrl(state.mapUrl);
+  if(!url){ MAPDATA=null; renderExhibits(); renderTours(); if(editing&&tab==='visit') renderPanel(); return; }
+  MAPDATA={loading:true}; if(editing&&tab==='visit') renderPanel();
+  try{
+    const u=new URL(url, location.href);
+    const clean=v=>(v||'').replace(/[^a-z0-9_-]/gi,'');
+    const sample=clean(u.searchParams.get('sample')), ev=clean(u.searchParams.get('event'));
+    const root=u.origin+u.pathname.replace(/[^/]*$/,'')+(sample?'samples/'+sample+'/':'');
+    let over=[], kind='event';
+    if(ev){ const ej=await getJSON(root+'events/'+ev+'/event.json'); if(ej){ over=ej.overrides||[]; kind=ej.kind||'event'; } }
+    const durl=f=>ev&&over.includes(f)?root+'events/'+ev+'/data/'+f:root+'data/'+f;
+    const noTours=ev&&kind==='interior'&&!over.includes('routes.geojson');      // same rule as the map: an interior keeps the town's tours outside
+    const [items,cats,media,routes]=await Promise.all([getCSV(durl('items.csv')),getCSV(durl('categories.csv')),getCSV(durl('media.csv')),noTours?null:getJSON(durl('routes.geojson'))]);
+    if(!items.length && !cats.length) throw new Error('No map files were found at that address.');
+    const evFiles=new Set(ev&&over.includes('media.csv')?media.map(m=>m.FILE):[]);
+    const mUrl=(file,owner)=>!file?'':/^(https?:|data:)/.test(file)?file:(evFiles.has(owner)?root+'events/'+ev+'/media/'+file:root+'media/'+file);
+    const photo=id=>{ const m=media.filter(r=>r.ITEM_ID===id&&(!r.KIND||/photo|image/i.test(r.KIND))).sort((a,b)=>(+a.ORDER||999)-(+b.ORDER||999))[0]; return m?mUrl(m.THUMB||m.FILE,m.FILE):''; };
+    const exhibits=items.filter(i=>i.ID&&i.CATEGORY===state.exCategory)
+      .map(i=>({id:i.ID,name:i.NAME||i.ID,text:clip(i.BLURB||i.TEXT,170),photo:photo(i.ID)}));
+    const tours=(routes&&Array.isArray(routes.features)?routes.features:[]).map(f=>f.properties||{})
+      .filter(p=>p.ID&&/^(tour|trail)$/i.test(p.TYPE||'tour')&&!/^event$/i.test(p.AVAILABILITY||''))
+      .map(p=>({id:p.ID,type:String(p.TYPE||'tour').toLowerCase(),title:p.TITLE||p.ID,text:clip(p.SUMMARY||p.INTRO,170),stops:Array.isArray(p.STOPS)?p.STOPS.length:0}));
+    MAPDATA={cats:cats.filter(c=>c.CODE).map(c=>({code:c.CODE,label:c.LABEL||c.CODE,count:items.filter(i=>i.CATEGORY===c.CODE).length})),exhibits,tours,items:items.length};
+  }catch(e){ MAPDATA={error:e.message||'The map’s files couldn’t be read.'}; }
+  renderExhibits(); renderTours(); if(editing&&tab==='visit') renderPanel();
+}
+
+/* ---- the connection to the embedded map: the page asks, the map moves ---- */
+let mapReady=false, mapQueue=[];
+function embedSrc(url){ try{ const u=new URL(url); u.searchParams.set('embed','1'); return u.toString(); }catch(e){ return url; } }
+function mapFrame(){ return $('#mapBox iframe'); }
+function tellMap(msg){
+  const f=mapFrame(); if(!f){ toast('Add the map’s address first'); return; }
+  $('#map').scrollIntoView({behavior:'smooth',block:'start'});
+  if(!mapReady){ mapQueue.push(msg); return; }
+  let origin='*'; try{ origin=new URL(f.src).origin; }catch(e){}
+  f.contentWindow.postMessage(Object.assign({ets:1},msg), origin==='null'?'*':origin);
+}
+window.addEventListener('message',e=>{
+  const f=mapFrame(); if(!f||e.source!==f.contentWindow) return;
+  const m=e.data; if(!m||m.ets!==1) return;
+  if(m.type==='ready'){ mapReady=true; const q=mapQueue.splice(0); q.forEach(tellMap); }
+});
+document.addEventListener('click',e=>{
+  if(editing) return;
+  const s=e.target.closest('[data-show]'); if(s){ e.preventDefault(); tellMap({cmd:'show',id:s.dataset.show}); return; }
+  const t=e.target.closest('[data-tour]'); if(t){ e.preventDefault(); tellMap({cmd:'tour',id:t.dataset.tour}); }
+});
+
+function renderLink(){
+  const u=safeUrl(state.linkUrl);
+  $('#extraLink').innerHTML=u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(state.linkLabel||'Learn more')} ↗</a>`:'';
+}
+function renderAll(){applyTheme();renderText();renderHero();renderHours();renderMap();renderEvents();renderExhibits();renderTours();renderSites();renderLink();}
+
+// ---- public interactions ----
+const burger=$('.burger'), nav=$('nav.main');
+burger.addEventListener('click',()=>{const o=nav.classList.toggle('open'); burger.classList.toggle('open',o); burger.setAttribute('aria-expanded',o)});
+nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove('open');burger.classList.remove('open')}});
+function route(){
+  const h=location.hash, view=h==='#/events'?'view-events':'home';
+  const changed=$('#'+view).hidden;
+  ['home','view-events'].forEach(id=>$('#'+id).hidden=id!==view);
+  if(view!=='home'||h===''||h==='#home'||h==='#edit'){ if(changed||h==='#home') window.scrollTo(0,0); return; }
+  const t=document.querySelector(h); if(t) requestAnimationFrame(()=>t.scrollIntoView());
+}
+window.addEventListener('hashchange',route);
+setInterval(renderHours,60000);
+
+// ---- editor ----
+let editing=false, tab='visit', openId=null;
+function setEditing(on){
+  editing=on; document.body.classList.toggle('editing',on); document.body.classList.remove('panel-min'); $('#minBtn').textContent='Hide';
+  $$('[data-edit]').forEach(el=>{ if(on) el.setAttribute('contenteditable','true'); else el.removeAttribute('contenteditable'); });
+  $('#editFab span').textContent=on?'Preview':'Edit this site';
+  if(!safeUrl(state.mapUrl)) renderMap();
+  if(on) renderPanel();
+}
+$('#editFab').addEventListener('click',()=>setEditing(!editing));
+$('#doneBtn').addEventListener('click',()=>setEditing(false));
+$('#minBtn').addEventListener('click',()=>{const m=document.body.classList.toggle('panel-min'); $('#minBtn').textContent=m?'Show':'Hide';});
+document.addEventListener('input',e=>{
+  const el=e.target.closest&&e.target.closest('[data-edit]'); if(!el||!editing) return;
+  state.text[el.dataset.edit]=el.innerText.replace(/\n{3,}/g,'\n\n');
+  if(['phone','address'].includes(el.dataset.edit)) updateContact();
+  save();
+});
+document.addEventListener('keydown',e=>{ const el=e.target.closest&&e.target.closest('[data-single]'); if(el&&editing&&e.key==='Enter'){e.preventDefault(); el.blur();} });
+document.addEventListener('paste',e=>{ const el=e.target.closest&&e.target.closest('[data-edit]'); if(!el||!editing) return; e.preventDefault(); document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text')); });
+document.addEventListener('click',e=>{
+  if(!editing) return;
+  if(e.target.closest('.panel')||e.target.closest('.edit-fab')) return;
+  if(e.target.closest('[data-edit]')){ const a=e.target.closest('a'); if(a) e.preventDefault(); return; }
+  const card=e.target.closest('[data-item]');
+  if(card){ e.preventDefault(); tab=card.dataset.item; openId=card.dataset.id; document.body.classList.remove('panel-min'); renderPanel(true); return; }
+  if(e.target.closest('#mapBox')){ tab='visit'; renderPanel(); return; }
+  if(e.target.closest('[data-map-item],#tours .tour')){ e.preventDefault(); toast('This comes from the map. Change it in the map editor.'); return; }
+  const a=e.target.closest('a'); if(a&&a.getAttribute('href')&&!a.getAttribute('href').startsWith('#')) e.preventDefault();
+},true);
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b){tab=b.dataset.tab; openId=null; renderPanel();}});
+
+const SCHEMAS={
+  events:{label:'event',fields:[['title','Title'],['date','Date','date'],['time','Time (optional)'],['where','Where'],['desc','Description','textarea'],['tag','Badge (optional)']],blank:()=>({id:uid('e'),title:'New event',date:new Date(Date.now()+7*864e5).toISOString().slice(0,10),time:'',where:'',desc:'',tag:''}),sum:i=>`${esc(i.title)} <small>${esc(i.date)}</small>`},
+  exhibits:{label:'exhibit',fields:[['name','Name'],['icon','Icon (when there’s no photo)','icon'],['desc','Description','textarea'],['img','Photo','image']],blank:()=>({id:uid('x'),name:'New exhibit',icon:'frame',desc:'',img:null}),sum:i=>esc(i.name)},
+  sites:{label:'site',fields:[['name','Name'],['when','When it’s open'],['desc','Description','textarea'],['addr','Address']],blank:()=>({id:uid('s'),name:'New site',when:'',desc:'',addr:''}),sum:i=>esc(i.name)}
+};
+const HELP={
+  events:'Past events hide themselves automatically. Only the next three show on the home page; the rest are under "See all".',
+  exhibits:'Upload a photo to replace the colored icon. Photos are shrunk automatically.',
+  sites:'The buildings Historic Connersville cares for.'
+};
+function renderPanel(scroll){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const pb=$('#pbody');
+  if(tab==='visit'){
+    const today=etParts(new Date()).date;
+    pb.innerHTML=`<p class="help">The "Open now" badge and today's highlight update by themselves from these hours (Eastern time). Add one-off closures below; they disappear after the date passes.</p>
+      <div class="ptitle">Weekly hours</div>
+      ${state.hours.map((h,i)=>`<div class="hrow" data-i="${i}"><b>${h.day.slice(0,3)}</b>
+        <input type="time" data-h="open" value="${h.open}" ${h.closed?'disabled':''} aria-label="${h.day} opens">
+        <input type="time" data-h="close" value="${h.close}" ${h.closed?'disabled':''} aria-label="${h.day} closes">
+        <label><input type="checkbox" data-h="closed" ${h.closed?'checked':''}> Closed</label></div>`).join('')}
+      <div class="ptitle">Special closures</div>
+      ${state.closures.map((c,i)=>`<div class="row" style="margin-bottom:8px" data-c="${i}"><input type="date" data-cf="date" value="${c.date}" style="flex:1;font:15px var(--body);padding:8px;border:1px solid #d9d9d9;border-radius:9px"><input data-cf="note" value="${esc(c.note)}" placeholder="Reason (optional)" style="flex:2;min-width:120px;font:15px var(--body);padding:8px;border:1px solid #d9d9d9;border-radius:9px"><button class="pbtn danger" data-act="delClosure">✕</button></div>`).join('')||'<p style="font-size:14px;color:#777;margin:0 0 8px">None scheduled.</p>'}
+      <button class="pbtn wide" data-act="addClosure">+ Add a closed day</button>
+      <div class="ptitle">Interior map</div>
+      <label class="flabel">Map web address<input data-s="mapUrl" placeholder="https://…" value="${esc(state.mapUrl)}"></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0"><input type="checkbox" data-s="mapTall" ${state.mapTall?'checked':''}> Make the map taller</label>
+      <p style="font-size:13px;color:#777;margin:0 0 6px">Paste the link to your published map page. It shows inside this page; the map adds its own Open Full Map button.</p>
+      ${mapStatusHTML()}
+      <div class="ptitle">Extra button (Support section)</div>
+      <label class="flabel">Button text<input data-s="linkLabel" value="${esc(state.linkLabel)}"></label>
+      <label class="flabel" style="margin-top:8px">Link<input data-s="linkUrl" placeholder="https://… (e.g. your YouTube channel)" value="${esc(state.linkUrl)}"></label>`;
+  } else if(SCHEMAS[tab]){
+    const sc=SCHEMAS[tab], items=state[tab];
+    const note=tab==='exhibits'&&exFromMap()?'<p class="help" style="background:#fff4dc">The exhibit cards on the page are coming from the map right now. This list is only used when the map isn’t connected.</p>':'';
+    pb.innerHTML=`${note}<p class="help">${HELP[tab]}</p><button class="pbtn primary wide" data-act="add">+ Add ${sc.label}</button>
+      ${items.map(it=>`<details class="item" data-id="${it.id}" ${it.id===openId?'open':''}><summary><span class="s">${sc.sum(it)}</span><span>✎</span></summary>
+      <div class="fields">${sc.fields.map(([k,l,t])=>fieldHTML(it,k,l,t)).join('')}
+      <div class="row"><button class="pbtn" data-act="dup">Duplicate</button><button class="pbtn" data-act="up">↑</button><button class="pbtn" data-act="down">↓</button><button class="pbtn danger" data-act="del">Delete</button></div></div></details>`).join('')}`;
+    if(scroll&&openId){const d=pb.querySelector(`details[data-id="${openId}"]`); if(d){d.scrollIntoView({block:'start'}); const f=d.querySelector('input,textarea'); f&&f.focus({preventScroll:true});}}
+  } else if(tab==='look'){
+    pb.innerHTML=`<p class="help">Pick a color scheme or fine-tune your own. Text anywhere on the page is edited by clicking it.</p>
+      <div class="swatches">${Object.entries(THEMES).map(([k,t])=>`<button class="sw ${!state.custom&&state.theme===k?'on':''}" data-theme="${k}"><div class="dots"><i style="background:${t.primary}"></i><i style="background:${t.accent}"></i><i style="background:${t.bg}"></i></div>${t.label}</button>`).join('')}</div>
+      <div class="colorrow"><label>Main<input type="color" data-color="primary" value="${cur().primary}"></label><label>Accent<input type="color" data-color="accent" value="${cur().accent}"></label><label>Background<input type="color" data-color="bg" value="${cur().bg}"></label></div>
+      <div class="ptitle">Top banner</div>
+      <button class="pbtn wide" data-act="heroPhoto">🖼  Use a photo for the banner…</button>
+      ${state.heroPhoto?'<button class="pbtn wide" data-act="heroArt">↺  Go back to the illustration</button>':''}
+      <input type="file" accept="image/*" id="heroFile" hidden>`;
+  } else if(tab==='save'){
+    pb.innerHTML=`<p class="help">Changes save automatically in this browser. To share them or put them online, download a copy.</p>
+      <button class="pbtn primary wide" data-act="dlhtml">⬇  Download site with my changes (.html)</button>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:-2px 0 16px"><input type="checkbox" id="lockChk"> Hide the Edit button in the download (add <code>#edit</code> to the address to bring it back)</label>
+      <button class="pbtn wide" data-act="export">⬇  Back up content only (.json)</button>
+      <button class="pbtn wide" data-act="import">⬆  Restore from a backup…</button>
+      <input type="file" accept="application/json,.json" id="importFile" hidden>
+      <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+      <button class="pbtn danger wide" data-act="reset">Reset everything to the demo content</button>`;
+  }
+}
+function mapStatusHTML(){
+  if(!safeUrl(state.mapUrl)) return '';
+  if(!MAPDATA||MAPDATA.loading) return '<p class="help">Reading the map’s files…</p>';
+  if(MAPDATA.error) return `<p class="help" style="background:#fdecea;color:#8a2a20">${esc(MAPDATA.error)} The page will use its own exhibit list until this works.</p>`;
+  const n=MAPDATA.exhibits.length;
+  return `<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0"><input type="checkbox" data-s="exFromMap" ${state.exFromMap?'checked':''}> Exhibit cards come from the map</label>
+    <label class="flabel">Map category to show as exhibits<select data-s="exCategory">${MAPDATA.cats.map(c=>`<option value="${esc(c.code)}" ${c.code===state.exCategory?'selected':''}>${esc(c.label)} (${c.count})</option>`).join('')}${MAPDATA.cats.some(c=>c.code===state.exCategory)?'':`<option selected value="${esc(state.exCategory)}">${esc(state.exCategory)} (not on this map)</option>`}</select></label>
+    <p class="help" style="margin-top:10px">Found ${MAPDATA.items} map items: ${n} in this category${state.exFromMap&&n?' showing as exhibit cards':''}, and ${MAPDATA.tours.length} tour${MAPDATA.tours.length===1?'':'s'} showing under Self-Guided Tours. Edit them in the map editor; this page picks up changes on its own.</p>`;
+}
+function cur(){return state.custom||THEMES[state.theme]||THEMES.brick;}
+function fieldHTML(it,k,l,t){
+  const v=esc(it[k]??'');
+  if(t==='textarea') return `<label>${l}<textarea data-k="${k}">${v}</textarea></label>`;
+  if(t==='date') return `<label>${l}<input type="date" data-k="${k}" value="${v}"></label>`;
+  if(t==='icon') return `<label>${l}<select data-k="${k}">${Object.keys(ICONS).map(n=>`<option ${n===it[k]?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  if(t==='image') return `<label>${l}<div class="row"><button class="pbtn" data-act="img">${it.img?'Replace photo':'Upload photo'}</button>${it.img?'<button class="pbtn danger" data-act="noimg">Remove</button>':''}</div><input type="file" accept="image/*" data-act-file="img" hidden></label>`;
+  return `<label>${l}<input data-k="${k}" value="${v}"></label>`;
+}
+function rerender(){ if(tab==='events')renderEvents(); else if(tab==='exhibits')renderExhibits(); else if(tab==='sites')renderSites(); }
+function onField(e){
+  const f=e.target;
+  if(f.dataset.k){
+    const d=f.closest('details'), it=state[tab].find(i=>i.id===d.dataset.id); if(!it) return;
+    it[f.dataset.k]=f.value; d.querySelector('summary .s').innerHTML=SCHEMAS[tab].sum(it); rerender(); save();
+  } else if(f.dataset.h){
+    const h=state.hours[+f.closest('.hrow').dataset.i];
+    if(f.dataset.h==='closed'){ h.closed=f.checked; f.closest('.hrow').querySelectorAll('input[type=time]').forEach(x=>x.disabled=f.checked); }
+    else h[f.dataset.h]=f.value;
+    renderHours(); save();
+  } else if(f.dataset.cf){
+    state.closures[+f.closest('[data-c]').dataset.c][f.dataset.cf]=f.value; renderHours(); save();
+  } else if(f.dataset.s){
+    state[f.dataset.s]=f.type==='checkbox'?f.checked:f.value;
+    if(f.dataset.s==='mapUrl'){ renderMap(); clearTimeout(mapLoadTimer); mapLoadTimer=setTimeout(loadMapData,700); }
+    else if(f.dataset.s==='mapTall') renderMap();
+    else if(f.dataset.s==='exCategory'){ loadMapData(); }
+    else if(f.dataset.s==='exFromMap'){ renderExhibits(); renderPanel(); }
+    else renderLink();
+    save();
+  } else if(f.dataset.color){
+    state.custom={...cur(),[f.dataset.color]:f.value}; applyTheme(); save(); $$('.sw').forEach(s=>s.classList.remove('on'));
+  }
+}
+$('#pbody').addEventListener('input',e=>{ if(e.target.type!=='checkbox'&&e.target.tagName!=='SELECT') onField(e); });
+$('#pbody').addEventListener('change',async e=>{
+  const f=e.target;
+  if((f.type==='checkbox'||f.tagName==='SELECT')&&(f.dataset.h||f.dataset.s)) return onField(e);
+  if(f.dataset.actFile==='img'&&f.files[0]){ const it=state[tab].find(i=>i.id===f.closest('details').dataset.id); it.img=await shrink(f.files[0],1000); openId=it.id; renderExhibits(); renderPanel(); save(); }
+  if(f.id==='heroFile'&&f.files[0]){ state.heroPhoto=await shrink(f.files[0],1800); renderHero(); renderPanel(); save(); }
+  if(f.id==='importFile'&&f.files[0]){
+    try{const data=JSON.parse(await f.files[0].text()); if(!data.text||!data.hours) throw 0; state=data; fillDefaults(); renderAll(); setEditing(true); save(); toast('Backup restored');}
+    catch(err){toast('That file isn’t a site backup');}
+  }
+});
+$('#pbody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-theme]'); if(!b) return;
+  if(b.dataset.theme){ state.theme=b.dataset.theme; state.custom=null; applyTheme(); renderPanel(); save(); return; }
+  const act=b.dataset.act, d=b.closest('details'), list=state[tab];
+  const idx=d&&list?list.findIndex(i=>i.id===d.dataset.id):-1;
+  e.preventDefault();
+  switch(act){
+    case 'add': { const n=SCHEMAS[tab].blank(); list.unshift(n); openId=n.id; rerender(); renderPanel(true); save(); break; }
+    case 'del': if(confirmInline(b)){ list.splice(idx,1); rerender(); renderPanel(); save(); toast('Deleted'); } break;
+    case 'dup': { const c={...clone(list[idx]),id:uid(tab[0])}; if(c.name) c.name+=' (copy)'; if(c.title) c.title+=' (copy)'; list.splice(idx+1,0,c); openId=c.id; rerender(); renderPanel(true); save(); break; }
+    case 'up': case 'down': { const j=act==='up'?idx-1:idx+1; if(j<0||j>=list.length) break; [list[idx],list[j]]=[list[j],list[idx]]; openId=list[j].id; rerender(); renderPanel(); save(); break; }
+    case 'img': b.closest('label').querySelector('input[type=file]').click(); break;
+    case 'noimg': list[idx].img=null; openId=list[idx].id; renderExhibits(); renderPanel(); save(); break;
+    case 'addClosure': state.closures.push({date:etParts(new Date()).date,note:''}); renderHours(); renderPanel(); save(); break;
+    case 'delClosure': state.closures.splice(+b.closest('[data-c]').dataset.c,1); renderHours(); renderPanel(); save(); break;
+    case 'heroPhoto': $('#heroFile').click(); break;
+    case 'heroArt': state.heroPhoto=null; renderHero(); renderPanel(); save(); break;
+    case 'export': download('museum-site-backup.json',JSON.stringify(state,null,2),'application/json'); break;
+    case 'import': $('#importFile').click(); break;
+    case 'dlhtml': downloadHTML($('#lockChk').checked); break;
+    case 'reset': if(confirmInline(b)){ state=clone(DEFAULT); renderAll(); setEditing(true); save(); toast('Reset to demo content'); } break;
+  }
+});
+function confirmInline(b){ if(b.dataset.armed) return true; const old=b.textContent; b.dataset.armed='1'; b.textContent='Click again to confirm'; setTimeout(()=>{ if(b.isConnected){delete b.dataset.armed; b.textContent=old;} },3000); return false; }
+function shrink(file,max){
+  return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>{ const img=new Image(); img.onload=()=>{ const s=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.82)); }; img.onerror=rej; img.src=fr.result; }; fr.onerror=rej; fr.readAsDataURL(file); });
+}
+function download(name,content,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
+function downloadHTML(lock){
+  const was=editing; setEditing(false);
+  const docEl=document.documentElement.cloneNode(true);
+  docEl.querySelector('#site-data').textContent=JSON.stringify({rev:uid('r'),state}).replace(/</g,'\\u003c');
+  docEl.style.cssText=''; docEl.removeAttribute('data-locked'); if(lock) docEl.setAttribute('data-locked','');
+  docEl.querySelector('body').className=''; docEl.querySelector('#toast').className='toast';
+  ['#eventList','#eventsAll','#eventsMore','#exList','#siteList','#hoursTable','#mapBox','#extraLink','#tourList'].forEach(s=>docEl.querySelector(s).innerHTML='');
+  docEl.querySelector('#home').hidden=false; docEl.querySelector('#view-events').hidden=true;
+  download('museum-site.html','<!DOCTYPE html>\n'+docEl.outerHTML,'text/html');
+  if(was) setEditing(true);
+  toast('Downloaded. Open the file to see your site.');
+}
+
+// ---- boot ----
+renderAll(); route(); loadMapData();
+function checkEditHash(){ if(location.hash==='#edit'){ document.documentElement.removeAttribute('data-locked'); setEditing(true);} }
+checkEditHash(); window.addEventListener('hashchange',checkEditHash);
+})();
+</script>
+</body>
+</html>
