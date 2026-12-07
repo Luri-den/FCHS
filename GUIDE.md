@@ -54,13 +54,15 @@
 
 ## The Website
 
-`website.html` is a one-page website: hours with an "Open now" badge, closed days, events, contact details, the map, and a support section. Turn it on in the editor's **Website** panel with **Start a Website**.
+`website.html` is a one-page website for your group: hours with an "Open now" badge, closed days, events, contact details, and places to explore. It doesn't need a map. Start it in the editor's **Website** panel with **Start a Website** (on a brand-new map, the tutorial's first screen has **Start With the Website**).
 
-- Everything you type there goes into `website.json` and is published with the map. Nothing on the website itself is edited by hand.
+- Everything you type there goes into `data/website.json` and is published with the map. Nothing on the website itself is edited by hand.
 - While the Website panel is open, the website shows where the map usually is and updates as you type. **Phone Size** shows it at phone width.
-- The **exhibit cards** come from the map: choose a category under **The Map on the Website**, and every place in it gets a card with its short description, its first photo and a **See It on the Map** button. Tours on the map get **Start This Tour** buttons. Edit those places and tours in the map panels, not here.
+- **Places to Explore:** the first place fills a big picture with its card; the others are picture cards under it that switch the picture. Give a place an **Explore** button that opens the whole map or a building's inside view (an interior made in Items, under **Inside This Place**). Without its own photo, the picture is a view of the map itself.
+- **Explore opens the map full screen** on top of the website. Inside a building, **See More** steps out to the whole map, opened on that building. **Back** steps back one page at a time, and from the first page it returns to the website; **Close** returns straight away.
+- **Events are your Happenings.** The website lists them, and a **What's On** strip across the top shows anything on now or this week. A happening doesn't need a place on the map.
+- **Exhibit cards and tours** come from one map, usually the museum's inside view: every place in the category you pick gets a card with a **See It on the Map** button, and that map's tours get **Start This Tour** buttons. Edit those places and tours in the map panels, not here.
 - Past events and closed days hide themselves once the date has passed.
-- An event or interior folder can have its own website: open the editor with `?event=NAME`, and the website is `website.html?event=NAME`.
 
 ## Embedding
 

@@ -18,6 +18,7 @@
   /* ---------- 1. Small helpers ---------- */
   const Q = new URLSearchParams(location.search);
   const EMBED = Q.get("embed") === "1";
+  const STILL = Q.get("still") === "1";      // a picture of the map for another page: no controls, no cards, no touching
   const SAFE = Q.get("safe") === "1";
   const DEBUG = Q.get("debug") === "1";
   // ?draft=1 is the editor's Preview: unpublished changes are read from this browser instead of the website
@@ -113,7 +114,7 @@
     emptyTitle: "This map is ready to be set up", emptyText: "Open the editor to choose your area and add your first places.",
     since: "Since {y}", listen: "Listen", watch: "Watch", transcript: "Transcript", group: "Group",
     photoSpot: "Photo Spot", story: "Story", about: "About", usOnly: "Only available for places in the United States",
-    hours: "Hours", address: "Address", home: "Back to Start View", exitEvent: "Back to Main Map", exitShort: "Exit", eventMap: "Event Map",
+    hours: "Hours", address: "Address", home: "Back to Start View", exitEvent: "Back to Main Map", exitShort: "Exit", seeMore: "See More", eventMap: "Event Map",
     memory: "Do you have a memory of this place? Share it", happening: "Happening", tour: "Tour", trail: "Trail", placeList: "List of Places", skipList: "Skip to the List of Places", series: "Series: {name}", ofN: "{n} of {total}", legend: "Legend", stepInside: "Step Inside", inside: "Inside",
     tags: "Tags", tagsAll: "Show All", tagNone: "Nothing has those tags.", tagNoneAll: "Nothing has all of those tags.", tagShowing: "Showing {n} tagged {tags}", tagWord: "Tag", tagCount: "{n} places", tagCountOne: "1 place", tagMatchAll: "Has every checked tag", tagMatchAny: "Has any checked tag",
     saveOffline: "Save for Offline Use", photoOf: "Photo {n} of {total}", prev: "Previous", next: "Next", zoomIn: "Zoom In", zoomOut: "Zoom Out"
@@ -228,6 +229,7 @@
     document.title = fill(SITE.TAB_TITLE) || place || "Map";
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = rgbStr(accent);
     if (EMBED) document.body.classList.add("embed");
+    if (STILL) document.body.classList.add("still");
     if (REDUCED) document.body.classList.add("reduced");
     const tone = String(SITE.MAP_TONE || "").toLowerCase();             // Warm or Muted street map (the street map only)
     if (!SAFE && (tone === "warm" || tone === "muted")) document.body.dataset.tone = tone;
@@ -391,7 +393,7 @@
     const W = parseFloat(SITE.BOUNDS_WEST), S = parseFloat(SITE.BOUNDS_SOUTH), E = parseFloat(SITE.BOUNDS_EAST), N = parseFloat(SITE.BOUNDS_NORTH);
     const opts = {
       container: "map", style: styleFor(STYLE_MODE === "standard" ? "standard" : STYLE_MODE), center: v.center, zoom: v.zoom,
-      attributionControl: { compact: true }, cooperativeGestures: EMBED, dragRotate: false, pitchWithRotate: false
+      attributionControl: { compact: true }, cooperativeGestures: EMBED, interactive: !STILL, dragRotate: false, pitchWithRotate: false
     };
     currentStyleKey = STYLE_MODE + (STYLE_MODE === "standard" ? (NIGHT ? "-n" : "-d") : "");
     if ([W, S, E, N].every(isFinite)) opts.maxBounds = [[W, S], [E, N]];
@@ -756,7 +758,8 @@
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     return ios ? "https://maps.apple.com/?ll=" + it.lat + "," + it.lng + "&q=" + encodeURIComponent(it.NAME || "Place") : "https://www.google.com/maps/search/?api=1&query=" + it.lat + "," + it.lng;
   }
-  function insideUrl(slug) { const u = new URL(location.href); ["place", "happening", "tour", "embed"].forEach(k => u.searchParams.delete(k)); u.searchParams.set("event", slug.toLowerCase()); return u.toString(); }
+  // (an embedded map stays embedded inside)
+  function insideUrl(slug) { const u = new URL(location.href); ["place", "happening", "tour", "came"].forEach(k => u.searchParams.delete(k)); u.searchParams.set("event", slug.toLowerCase()); return u.toString(); }
 
   function seriesOf(it) {
     if (!it.SERIES) return null;
@@ -989,9 +992,11 @@
   RENDER.offline = () => null;     // lives in the More menu
   RENDER.eventbanner = () => {        // which event map this is, with an obvious way back to the main map
     const wrap = document.createElement("div"); wrap.className = "ev-banner";
-    const u = new URL(location.href); u.searchParams.delete("event"); u.searchParams.delete("place"); u.searchParams.delete("happening");
+    const u = new URL(location.href); ["event", "place", "happening", "tour"].forEach(k => u.searchParams.delete(k));
+    u.searchParams.set("came", EVENT.name);          // the main map opens on the place this interior belongs to
+    const more = EMBED && EVENT.kind === "interior";  // inside a website, stepping out reads "See More"
     wrap.innerHTML = '<span class="ev-label">' + esc(EVENT.kind === "interior" ? L("inside") : L("eventMap")) + '</span><span class="ev-title">' + esc(EVENT.title) + "</span>" +
-      '<a class="ev-close" href="' + esc(u.toString()) + '" aria-label="' + esc(L("exitEvent")) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>' + esc(L("exitShort")) + "</span></a>";
+      '<a class="ev-close" href="' + esc(u.toString()) + '" aria-label="' + esc(L("exitEvent")) + '">' + (more ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg><span>' + esc(L("seeMore")) + "</span>" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>' + esc(L("exitShort")) + "</span>") + "</a>";
     return wrap;
   };
   RENDER.openfull = () => { const a = document.createElement("a"); a.className = "pill pill-accent"; const u = new URL(location.href); u.searchParams.delete("embed"); a.href = u.toString(); a.target = "_blank"; a.rel = "noopener"; a.innerHTML = esc(L("openFull")) + svgI("maps"); return a; };
@@ -1289,7 +1294,8 @@
     if (cat && DATA.cats.has(cat)) { HIDDEN = new Set([...DATA.cats.keys()].filter(c => c !== cat)); refreshMarkerVisibility(); renderControls(); }
     const tagParam = String(Q.get("tag") || "").split(/[|,]/).map(s => s.trim()).filter(t => t && DATA.items.some(i => i.tagList.includes(t)));       // ?tag=furniture|tools
     if (tagParam.length) setTags(tagParam, true);
-    const target = want && DATA.byId.get(want);
+    const came = String(Q.get("came") || "").toLowerCase();     // stepping out of an interior: back to the place it belongs to
+    const target = (want && DATA.byId.get(want)) || (!want && came && !EVENT ? DATA.items.find(i => String(i.INSIDE || "").toLowerCase() === came) : null);
     if (want && !target) warn("The link asked for " + want + ", which isn't on this map.");
     const go = () => {
       const deep = !!target || !!Q.get("happening") || !!Q.get("tour");
@@ -1316,7 +1322,7 @@
        { ets: 1, cmd: "show",  id: "ITEM_ID" }   open a place (switches floors on an indoor plan)
        { ets: 1, cmd: "tour",  id: "TOUR_ID" }   start a tour        ("tourInfo" shows its overview instead)
        { ets: 1, cmd: "floor", id: "ground" }    change floors
-       { ets: 1, cmd: "home" } / { ets: 1, cmd: "close" }
+       { ets: 1, cmd: "home" } / { ets: 1, cmd: "close" } / { ets: 1, cmd: "back" } (one step back, like the browser's Back)
      and hears back { ets: 1, type: "ready" | "open" | "floor", ... }. Commands only move the visitor around the map,
      and only the page that holds this map can send them. Everything reported back is already public in data/. */
   function bridge() {
@@ -1331,10 +1337,11 @@
       else if (m.cmd === "floor") { if (window.ETSInterior) window.ETSInterior.setFloor(id); }
       else if (m.cmd === "home") { closeMenus(); closeSheet(); goHome(true); }
       else if (m.cmd === "close") closeSheet();
+      else if (m.cmd === "back") history.back();
     });
     document.addEventListener("ets:goto", e => post({ type: "open", id: e.detail.item.ID }));
     document.addEventListener("ets:floor", e => post({ type: "floor", id: e.detail.id, name: e.detail.name }));
-    post({ type: "ready", place: SITE.PLACE || "", items: DATA.items.length,
+    post({ type: "ready", url: location.href, place: SITE.PLACE || "", event: EVENT ? EVENT.name : "", title: EVENT ? EVENT.title : (SITE.PLACE || ""), items: DATA.items.length,
       tours: window.ETSTours ? window.ETSTours.list.map(t => ({ id: t.id, title: t.title, type: t.type })) : [],
       floors: window.ETSInterior ? window.ETSInterior.floors.map(f => ({ id: f.id, name: f.name })) : [] });
   }

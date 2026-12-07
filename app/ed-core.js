@@ -675,9 +675,9 @@
       if ((rep === "once" || rep === "yearly" || rep === "") && !r.START) warn(where, "It has no start date.");
     });
     const W = D.website || {};
-    (W.events || []).forEach(e => { const where = "Website: " + (e.title || "an event"); if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || "")) warn(where, "It has no date, so it won't show."); });
+    if ((W.events || []).length) warn("Website", "It has events from before events moved to Happenings. Move them in the Website panel, under Events and What's On.");
     (W.closures || []).forEach(c => { if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date || "")) warn("Website: a closed day", "It has no date, so it won't show."); });
-    if (W.map && W.map.exhibits && !D.cats.has(W.map.exhibits)) warn("Website", "Its exhibit cards come from category " + W.map.exhibits + ", which isn't on this map.");
+    if (!EVENT && W.map && W.map.exhibits && (W.map.exhibitsFolder || "main") === "main" && !D.cats.has(W.map.exhibits)) warn("Website", "Its exhibit cards come from category " + W.map.exhibits + ", which isn't on this map.");
     // ready to share? things that make a map look unfinished (warnings only)
     if (!EVENT) {
       const R = (msg, go) => out.push({ level: "warn", where: "Ready to Share", msg, go });

@@ -10,9 +10,12 @@
 <!--
   ETS Community Map: website.html. A simple website for the group that runs the map, with the map embedded in it.
   Everything on it comes from files the editor writes; nothing here is edited by hand:
-    data/website.json   hours, closures, events, page wording, colors, the banner photo, the historic sites
-    the map's own files the exhibit cards (one category of items.csv, with media.csv photos) and the tours (routes.geojson)
-  ?event=NAME shows that event or interior folder's website and map. ?draft=1 shows unpublished changes from the editor.
+    data/website.json    hours, closed days, page wording, colors, the banner photo, and the places (each with a picture,
+                         a card, and which map its Explore button opens: the whole map, an interior folder, or none)
+    data/happenings.csv  the events and the What's On strip (the map's Happenings panel)
+    the map's own files  the exhibit cards (one category of a chosen map's places) and that map's tours
+  The map opens full screen on top of the page; Back steps back through it and Close returns to the page.
+  ?draft=1 shows unpublished changes from the editor.
 -->
 <style>
 
@@ -223,6 +226,63 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
 .draftbar{position:fixed;left:12px;bottom:12px;z-index:80;background:#1f1c1a;color:#fff;font:600 13px var(--body);padding:8px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .notset{max-width:560px;margin:80px auto;padding:0 22px;text-align:center;color:var(--muted)}
 .notset h1{font-size:34px;color:var(--ink);margin-bottom:12px}
+
+/* What's On strip */
+.whatson{background:var(--ink);color:#fff}
+.whatson .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.whatson .wrap::-webkit-scrollbar{display:none}
+.whatson b.lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.won{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:14px;color:#fff;text-decoration:none;border:0;font-family:var(--body);cursor:pointer}
+.won i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--accent);color:#1f1c1a;border-radius:999px;padding:2px 7px}
+.won i.now{background:#3fb56a;color:#fff}
+/* Explore: one big picture, its card, and the place cards that switch it */
+.xgrid{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:stretch}
+.stage{position:relative;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--primary) 18%,var(--bg));min-height:380px;box-shadow:0 10px 30px rgba(40,25,15,.08);border:1px solid var(--line)}
+.stage iframe,.stage img,.stage .ph{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.stage .ph{display:grid;place-items:center}
+.stage .ph svg{width:90px;height:90px;stroke:#fff;opacity:.85}
+.stage .cover{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.45));cursor:pointer;border:0;padding:0;width:100%}
+.stage .cover[disabled]{cursor:default;background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.25))}
+.stage .xbtn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;background:var(--paper);color:var(--primary);font:800 17px var(--body);padding:14px 24px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+.stage .xbtn svg{width:20px;height:20px}
+.stage .sname{position:absolute;left:18px;top:16px;background:rgba(255,255,255,.92);color:#1f1c1a;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;border-top:5px solid var(--accent);display:flex;flex-direction:column;gap:8px}
+.pcard h3{font-size:26px}
+.pcard .when{font-size:14px;font-weight:700;color:var(--primary)}
+.pcard p{margin:0;color:var(--muted);font-size:15.5px;white-space:pre-line}
+.pcard .addr{font-size:14px;font-weight:600}
+.pcard .btn{align-self:flex-start;margin-top:auto}
+.pcards{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.pc{background:var(--paper);border:2px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;padding:0;text-align:left;font-family:var(--body);color:var(--ink);transition:transform .15s,border-color .15s}
+.pc:hover{transform:translateY(-2px)}
+.pc.on{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+.pc .t{aspect-ratio:16/9;background-size:cover;background-position:center;display:grid;place-items:center}
+.pc .t svg{width:34px;height:34px;stroke:#fff;opacity:.9}
+.pc .n{padding:9px 12px 11px;font-weight:700;font-size:15px;line-height:1.2}
+.pc .k{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+/* the full-screen map */
+.ov{position:fixed;inset:0;z-index:100;background:#111;display:flex;flex-direction:column}
+.ov-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--paper);border-bottom:1px solid var(--line)}
+.ov-bar b{flex:1;font-family:var(--display);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.ov-bar button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 15px var(--body);padding:9px 14px;border-radius:999px;cursor:pointer}
+.ov-bar button.close{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.ov iframe{flex:1;width:100%;border:0;background:#eee}
+body.ov-open{overflow:hidden}
+.event .acts{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+.event .acts a,.event .acts button{font:700 14px var(--body);color:var(--primary);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.date.ongo .d{font-size:14px;padding:6px 0}
+@media (max-width:900px){
+  .xgrid{grid-template-columns:1fr}
+  .stage{min-height:0;aspect-ratio:4/3}
+  .xgrid{gap:14px}
+  .stage{order:1}.pcards{order:2}.pcard{order:3}
+  .pcards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;margin:0 -22px;padding:0 22px 6px;scrollbar-width:none}
+  .exhibits{scroll-padding:0 22px}
+  .pcards::-webkit-scrollbar{display:none}
+  .pc{flex:0 0 42%;scroll-snap-align:start}
+  .ov-bar button span{display:none}
+  .ov-bar button{padding:9px 12px}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -244,6 +304,8 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
     <nav class="main" id="nav"></nav>
   </div>
 </header>
+
+<div class="whatson" id="whatsOn" hidden><div class="wrap" id="whatsOnRow"></div></div>
 
 <main id="home">
 <section class="hero" id="visit">
@@ -295,7 +357,11 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
 <section class="block" id="map">
   <div class="wrap">
     <div class="head"><div><div class="eyebrow" data-t="mapEyebrow"></div><h2 data-t="mapTitle"></h2><p class="sub" data-t="mapSub"></p></div></div>
-    <div class="mapbox" id="mapBox"></div>
+    <div class="xgrid">
+      <div class="stage" id="stage"></div>
+      <div class="pcard" id="pcard"></div>
+      <div class="pcards" id="pcards" role="tablist" aria-label="Places"></div>
+    </div>
   </div>
 </section>
 
@@ -319,13 +385,6 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
     <div class="head"><div><div class="eyebrow">Calendar</div><h2 data-t="eventsTitle"></h2><p class="sub" data-t="eventsSub"></p></div></div>
     <div class="events" id="eventList"></div>
     <div id="eventsMore"></div>
-  </div>
-</section>
-
-<section class="block" id="sites" style="padding-top:0">
-  <div class="wrap">
-    <div class="head"><div><div class="eyebrow" data-t="sitesEyebrow"></div><h2 data-t="sitesTitle"></h2><p class="sub" data-t="sitesSub"></p></div></div>
-    <div class="sites" id="siteList"></div>
   </div>
 </section>
 
@@ -371,6 +430,9 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
   <div data-t="footer"></div>
 </div></footer>
 </div>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Map">
+  <div class="ov-bar"><button type="button" id="ovBack" aria-label="Back">← <span>Back</span></button><b id="ovTitle"></b><button type="button" class="close" id="ovClose" aria-label="Close the map">✕ <span>Close</span></button></div>
+</div>
 <div class="draftbar" id="draftBar" hidden>Preview: unpublished changes</div>
 
 <script>
@@ -379,7 +441,7 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
   const Q = new URLSearchParams(location.search);
   const DRAFT = Q.get("draft") === "1";
   const clean = v => (v || "").replace(/[^a-z0-9_-]/gi, "");
-  const SAMPLE = clean(Q.get("sample")), EVENT = clean(Q.get("event")).toLowerCase();
+  const SAMPLE = clean(Q.get("sample"));
   const BASE = SAMPLE ? "samples/" + SAMPLE + "/" : "";
   // the same storage labels the editor uses, so ?draft=1 can show changes that aren't published yet
   const SCOPE = location.pathname.replace(/[^/]*$/, "");
@@ -391,7 +453,12 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
     brick: { primary: "#6e2a1f", accent: "#c9973f", bg: "#f5efe4" }, canal: { primary: "#1f4e5f", accent: "#d9a441", bg: "#f2f0ea" },
     archive: { primary: "#3a3a32", accent: "#b8863b", bg: "#f3eee3" }, meadow: { primary: "#3d5f2f", accent: "#d98a3a", bg: "#f3f2e8" }
   };
-  const ICON_FRAME = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/>';
+  const SVG = {
+    frame: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/>',
+    building: '<path d="M3 21h18M4 10h16M12 3l9 7H3z"/><path d="M6 10v11M10 10v11M14 10v11M18 10v11"/>',
+    map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    explore: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'
+  };
   const GRADS = ["#6e2a1f,#b0573f", "#1f4e5f,#4b8aa0", "#3d5f2f,#7f9d55", "#5b4a2f,#b39a5b", "#3a3a32,#7a7566"];
 
   /* ---------- reading files (with the editor's unpublished drafts when ?draft=1) ---------- */
@@ -413,73 +480,168 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
     return rows.filter(r => r.some(v => v.trim() !== "")).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
   }
   async function getCSV(path) { const t = await getText(path); return t ? parseCSV(t) : []; }
+  const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s\S*$/, "") + "…" : s; };
 
-  let EV = null;           // the event or interior folder's event.json
-  const dataUrl = f => EVENT && EV && (EV.overrides || []).includes(f) ? BASE + "events/" + EVENT + "/data/" + f : BASE + "data/" + f;
-  let EV_MEDIA = new Set();
-  function mediaUrl(file, folderPath) {      // folderPath: a full path from the site's folder (the banner photo)
-    if (!file) return "";
-    if (/^(https?:)?\/\//i.test(file) || file.startsWith("data:")) return file;
-    const full = folderPath ? BASE + folderPath : (EVENT && EV_MEDIA.has(file) ? BASE + "events/" + EVENT + "/media/" + file : BASE + "media/" + file);
+  // A map's files: the main map, or an event/interior folder (which only holds the files that differ)
+  async function folderFiles(folder) {
+    const ev = folder && folder !== "main" ? await getJSON(BASE + "events/" + folder + "/event.json") : null;
+    if (folder && folder !== "main" && !ev) return null;
+    const over = ev ? ev.overrides || [] : [];
+    const path = f => ev && over.includes(f) ? BASE + "events/" + folder + "/data/" + f : BASE + "data/" + f;
+    const mediaHere = ev && over.includes("media.csv");
+    return { ev, over, path, mediaPath: (file, owned) => mediaHere && owned ? BASE + "events/" + folder + "/media/" + file : BASE + "media/" + file };
+  }
+  function mediaUrl(full) {      // a path from the site's folder; unpublished uploads come from the editor
+    if (!full) return "";
+    if (/^(https?:)?\/\//i.test(full) || full.startsWith("data:")) return full;
     if (DRAFT) { const ed = editor(); if (ed && ed.PENDING && ed.PENDING.has(full)) { const name = full.split("/").pop(); return ed.mediaSrc(name, full.slice(0, full.length - name.length)); } }
     return full;
   }
 
-  let W = null, MAP = { exhibits: [], tours: [] };
+  let W = null, SITE = {}, HAPS = [], EX = [], TOURS = [], MAPS = {};   // MAPS: which Explore targets actually have a map
   async function load() {
-    EV = EVENT ? await getJSON(BASE + "events/" + EVENT + "/event.json") : null;
-    W = await getJSON(dataUrl("website.json"));
-    const kind = EV && EV.kind || "event";
-    const noTours = EVENT && kind === "interior" && !(EV.overrides || []).includes("routes.geojson");     // the map's own rule
-    const [items, media, routes] = await Promise.all([getCSV(dataUrl("items.csv")), getCSV(dataUrl("media.csv")), noTours ? null : getJSON(dataUrl("routes.geojson"))]);
-    EV_MEDIA = new Set(EVENT && EV && (EV.overrides || []).includes("media.csv") ? media.map(m => m.FILE) : []);
-    const cat = W && W.map && W.map.exhibits;
-    const photo = id => { const m = media.filter(r => r.ITEM_ID === id && (!r.KIND || /photo|image/i.test(r.KIND))).sort((a, b) => (+a.ORDER || 999) - (+b.ORDER || 999))[0]; return m ? mediaUrl(m.THUMB || m.FILE) : ""; };
-    MAP.exhibits = cat ? items.filter(i => i.ID && i.CATEGORY === cat).map(i => ({ id: i.ID, name: i.NAME || i.ID, text: clip(i.BLURB || i.TEXT, 170), photo: photo(i.ID) })) : [];
-    MAP.tours = (routes && Array.isArray(routes.features) ? routes.features : []).map(f => f.properties || {})
-      .filter(p => p.ID && /^(tour|trail)$/i.test(p.TYPE || "tour") && !/^event$/i.test(p.AVAILABILITY || ""))
-      .map(p => ({ id: p.ID, type: String(p.TYPE || "tour").toLowerCase(), title: p.TITLE || p.ID, text: clip(p.SUMMARY || p.INTRO, 170), stops: Array.isArray(p.STOPS) ? p.STOPS.length : 0 }));
+    W = await getJSON(BASE + "data/website.json");
+    if (W && !W.places && Array.isArray(W.sites)) W.places = W.sites.map(s => ({ id: s.id, name: s.name, when: s.when, text: s.text, address: s.address, photo: "", explore: "" }));   // older files
+    SITE = Object.fromEntries((await getCSV(BASE + "data/site.csv")).map(r => [r.KEY, r.VALUE]));
+    HAPS = readHappenings(await getCSV(BASE + "data/happenings.csv"));
+    // which places can be explored: the main map needs something on it; a folder needs to exist
+    MAPS = {};
+    const targets = [...new Set(((W && W.places) || []).map(p => p.explore).filter(Boolean))];
+    for (const t of targets) {
+      if (t === "main") { const [items, mj] = await Promise.all([getCSV(BASE + "data/items.csv"), getJSON(BASE + "data/map.json")]); MAPS.main = items.length > 0 || !!(mj && (mj.outline || mj.backdrop)); }
+      else MAPS[t] = !!(await folderFiles(t));
+    }
+    // exhibit cards and tours, from one map (usually the museum's interior)
+    EX = []; TOURS = [];
+    const M = (W && W.map) || {}, folder = M.exhibitsFolder || "main";
+    const ff = (M.exhibits || M.tours !== false) ? await folderFiles(folder) : null;
+    if (ff) {
+      const noTours = ff.ev && ff.ev.kind === "interior" && !ff.over.includes("routes.geojson");
+      const [items, media, routes] = await Promise.all([M.exhibits ? getCSV(ff.path("items.csv")) : [], M.exhibits ? getCSV(ff.path("media.csv")) : [], M.tours === false || noTours ? null : getJSON(ff.path("routes.geojson"))]);
+      const owned = new Set(media.map(m => m.FILE));
+      const photo = id => { const m = media.filter(r => r.ITEM_ID === id && (!r.KIND || /photo|image/i.test(r.KIND))).sort((a, b) => (+a.ORDER || 999) - (+b.ORDER || 999))[0]; return m ? mediaUrl(ff.mediaPath(m.THUMB || m.FILE, owned.has(m.FILE))) : ""; };
+      EX = items.filter(i => i.ID && i.CATEGORY === M.exhibits).map(i => ({ id: i.ID, name: i.NAME || i.ID, text: clip(i.BLURB || i.TEXT, 170), photo: photo(i.ID) }));
+      TOURS = (routes && Array.isArray(routes.features) ? routes.features : []).map(f => f.properties || {})
+        .filter(p => p.ID && /^(tour|trail)$/i.test(p.TYPE || "tour") && !/^event$/i.test(p.AVAILABILITY || ""))
+        .map(p => ({ id: p.ID, type: String(p.TYPE || "tour").toLowerCase(), title: p.TITLE || p.ID, text: clip(p.SUMMARY || p.INTRO, 170), stops: Array.isArray(p.STOPS) ? p.STOPS.length : 0 }));
+    }
   }
-  const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s\S*$/, "") + "…" : s; };
   const T = k => (W && W.text && W.text[k] != null ? W.text[k] : "");
   const on = (obj, k, d) => obj && obj[k] != null ? !!obj[k] : d;
 
-  /* ---------- time (the group's own time zone; Eastern unless the file says otherwise) ---------- */
-  let fmt = null;
-  function nowParts(d) {
-    if (!fmt) { const tz = (W && W.timeZone) || "America/New_York"; try { fmt = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) { fmt = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "2-digit", day: "2-digit", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false }); } }
-    const p = {}; fmt.formatToParts(d).forEach(x => p[x.type] = x.value);
-    return { day: p.weekday, date: p.year + "-" + p.month + "-" + p.day, mins: (+p.hour % 24) * 60 + (+p.minute) };
+  /* ---------- time, in the group's time zone (site.csv TIME_ZONE, or the website's own setting) ---------- */
+  const DAY = 864e5;
+  const tz = () => (SITE.TIME_ZONE || "").trim() || (W && W.timeZone) || "America/New_York";
+  function wallNow() {      // the wall clock in that zone, as a UTC number (the same trick happenings.js uses)
+    const d = new Date(), p = {};
+    try { new Intl.DateTimeFormat("en-US", { timeZone: tz(), hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d).forEach(x => { p[x.type] = x.value; }); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute); }
+    catch (e) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()); }
   }
+  const W_DAY = ms => DAYS[(new Date(ms).getUTCDay() + 6) % 7];
+  const W_DATE = ms => new Date(ms).toISOString().slice(0, 10);
+  const W_MINS = ms => new Date(ms).getUTCHours() * 60 + new Date(ms).getUTCMinutes();
   const toMins = t => { const [h, m] = String(t || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
   const t12 = t => { const [h, m] = String(t || "0:0").split(":").map(Number); const ap = h >= 12 ? "PM" : "AM", hh = h % 12 || 12; return m ? hh + ":" + String(m).padStart(2, "0") + " " + ap : hh + " " + ap; };
-  const hours = () => DAYS.map(d => (W.hours || []).find(h => h.day === d) || { day: d, closed: true, open: "10:00", close: "16:00" });
-  const closureOn = date => (W.closures || []).find(c => c.date === date);
-  function status() {
-    const now = nowParts(new Date()), today = hours().find(h => h.day === now.day), cl = closureOn(now.date);
+  const hours = () => DAYS.map(d => ((W && W.hours) || []).find(h => h.day === d) || { day: d, closed: true, open: "10:00", close: "16:00" });
+  const closureOn = date => ((W && W.closures) || []).find(c => c.date === date);
+  function openStatus() {
+    const now = wallNow(), today = hours().find(h => h.day === W_DAY(now)), cl = closureOn(W_DATE(now)), m = W_MINS(now);
     if (!cl && today && !today.closed) {
-      if (now.mins >= toMins(today.open) && now.mins < toMins(today.close)) return { open: true, text: "Open now · until " + t12(today.close) };
-      if (now.mins < toMins(today.open)) return { open: false, text: "Closed now · opens today at " + t12(today.open) };
+      if (m >= toMins(today.open) && m < toMins(today.close)) return { open: true, text: "Open now · until " + t12(today.close) };
+      if (m < toMins(today.open)) return { open: false, text: "Closed now · opens today at " + t12(today.open) };
     }
     for (let i = 1; i <= 21; i++) {
-      const p = nowParts(new Date(Date.now() + i * 864e5)), h = hours().find(x => x.day === p.day);
-      if (h && !h.closed && !closureOn(p.date)) return { open: false, text: "Closed" + (cl ? " today" : " now") + " · opens " + (i === 1 ? "tomorrow" : p.day) + " at " + t12(h.open) };
+      const d = now + i * DAY, h = hours().find(x => x.day === W_DAY(d));
+      if (h && !h.closed && !closureOn(W_DATE(d))) return { open: false, text: "Closed" + (cl ? " today" : " now") + " · opens " + (i === 1 ? "tomorrow" : W_DAY(d)) + " at " + t12(h.open) };
     }
     return { open: false, text: "Closed · call for hours" };
   }
-  function summary() {
+  function hoursSummary() {
     const g = [];
     hours().forEach(h => { if (h.closed) return; const last = g[g.length - 1], key = h.open + "-" + h.close;
       if (last && last.key === key && DAYS.indexOf(last.to) === DAYS.indexOf(h.day) - 1) last.to = h.day; else g.push({ from: h.day, to: h.day, key, open: h.open, close: h.close }); });
     return g.length ? g.map(x => x.from.slice(0, 3) + (x.to !== x.from ? "–" + x.to.slice(0, 3) : "") + " " + t12(x.open) + "–" + t12(x.close)).join(", ") : "By appointment";
   }
-  const parseDate = s => { const [y, m, d] = String(s || "").split("-").map(Number); return y ? new Date(y, m - 1, d) : null; };
+
+  /* ---------- Happenings (data/happenings.csv), worked out the same way as on the map ---------- */
+  const parseLocal = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(String(s || "")); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
+  const parseTime = s => { const m = /^(\d{1,2}):(\d{2})/.exec(String(s || "")); return m ? [+m[1], +m[2]] : null; };
+  const mins = t => t[0] * 60 + t[1];
+  const dim = (y, m0) => new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
+  function atDay(y, m0, d, hh, mm) { y += Math.floor(m0 / 12); m0 = ((m0 % 12) + 12) % 12; return Date.UTC(y, m0, Math.min(d, dim(y, m0)), hh, mm); }
+  const list = v => String(v || "").split("|").map(x => x.trim()).filter(Boolean);
+  function readHappenings(rows) {
+    return rows.map(r => {
+      const repeat = String(r.REPEAT || "").toLowerCase().trim() || (r.START ? "once" : (r.FOLDER ? "" : "ongoing"));
+      return { id: r.ID || r.NAME, name: r.NAME || r.ID, text: r.TEXT || "", features: list(r.FEATURES), tour: r.TOUR_ID || "", link: r.LINK || "", linkText: r.LINK_TEXT || "", folder: r.FOLDER || "",
+        enabled: !/^(n|no|false|0|off)$/i.test(String(r.ENABLED || "").trim()), public: !/^(n|no|false|0|off)$/i.test(String(r.PUBLIC || "").trim()),
+        s: { repeat, start: r.START, end: r.END, startDay: +r.START_DAY || 0, endDay: +r.END_DAY || 0, startTime: r.START_TIME, endTime: r.END_TIME, days: list(r.DAYS).map(Number).filter(n => n >= 0 && n <= 6), soonDays: r.SOON_DAYS } };
+    }).filter(h => h.enabled && h.public && ["once", "yearly", "monthly", "weekly", "ongoing"].includes(h.s.repeat));
+  }
+  function runs(s, from, to) {
+    const out = [];
+    const Y1 = new Date(from).getUTCFullYear(), Y2 = new Date(to).getUTCFullYear();
+    if (s.repeat === "ongoing") return [{ start: from - DAY, end: to + DAY, ongoing: true }];
+    if (s.repeat === "once" || s.repeat === "yearly") {
+      const a = parseLocal(s.start), b = parseLocal(s.end);
+      if (a == null || b == null) return out;
+      if (s.repeat === "once") out.push({ start: a, end: b });
+      else {
+        const A = new Date(a), B = new Date(b), key = d => Date.UTC(2001, d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes()), wraps = key(B) < key(A);
+        for (let y = Y1 - 1; y <= Y2 + 1; y++) out.push({ start: atDay(y, A.getUTCMonth(), A.getUTCDate(), A.getUTCHours(), A.getUTCMinutes()), end: atDay(y + (wraps ? 1 : 0), B.getUTCMonth(), B.getUTCDate(), B.getUTCHours(), B.getUTCMinutes()) });
+      }
+    } else if (s.repeat === "monthly") {
+      const st = parseTime(s.startTime) || [0, 0], en = parseTime(s.endTime) || [23, 59], d1 = +s.startDay, d2 = +s.endDay || d1;
+      if (!(d1 >= 1)) return out;
+      const wraps = d2 < d1 || (d2 === d1 && mins(en) <= mins(st));
+      const m0 = Y1 * 12 + new Date(from).getUTCMonth(), m1 = Y2 * 12 + new Date(to).getUTCMonth();
+      for (let k = m0 - 1; k <= m1 + 1; k++) out.push({ start: atDay(0, k, d1, st[0], st[1]), end: atDay(0, k + (wraps ? 1 : 0), d2, en[0], en[1]) });
+    } else if (s.repeat === "weekly") {
+      const st = parseTime(s.startTime) || [0, 0], en = parseTime(s.endTime) || [23, 59], overnight = mins(en) <= mins(st);
+      for (let d = Math.floor(from / DAY) * DAY - DAY; d < to && out.length < 2000; d += DAY)
+        if (s.days.includes(new Date(d).getUTCDay())) out.push({ start: d + mins(st) * 6e4, end: d + (overnight ? DAY : 0) + mins(en) * 6e4 });
+    }
+    return out.filter(o => o.end > o.start && o.end > from && o.start < to).sort((a, b) => a.start - b.start);
+  }
+  function hapStatus(h, now) {
+    if (h.s.repeat === "ongoing") return { state: "now", ongoing: true };
+    const around = runs(h.s, now - 400 * DAY, now + 400 * DAY);
+    const cur = around.find(o => o.start <= now && now < o.end);
+    if (cur) return { state: "now", start: cur.start, end: cur.end };
+    const next = around.find(o => o.start > now);
+    if (!next) return { state: "ended" };
+    const soon = (h.s.soonDays == null || h.s.soonDays === "" ? 14 : +h.s.soonDays) * DAY;
+    return { state: next.start - now <= soon ? "soon" : "later", start: next.start, end: next.end };
+  }
+  const fmt = (ms, o) => new Date(ms).toLocaleString("en-US", Object.assign({ timeZone: "UTC" }, o));
+  const fDay = ms => fmt(ms, { weekday: "short", month: "short", day: "numeric" });
+  const fTime = ms => fmt(ms, { hour: "numeric", minute: "2-digit" }).replace(/:00(?=\s|$)/, "");
+  const fClock = t => { const p = parseTime(t); return p ? fTime(Date.UTC(2000, 0, 1, p[0], p[1])) : ""; };
+  const sameDay = (a, b) => Math.floor(a / DAY) === Math.floor(b / DAY);
+  function when(r) {
+    if (!r || r.ongoing || r.start == null) return "Ongoing";
+    const allDay = new Date(r.start).getUTCHours() === 0 && new Date(r.start).getUTCMinutes() === 0 && (r.end - r.start) % DAY === 0;
+    if (sameDay(r.start, r.end - 1)) return fDay(r.start) + (allDay ? "" : " · " + fTime(r.start) + " – " + fTime(r.end));
+    return fDay(r.start) + (allDay ? "" : " " + fTime(r.start)) + " – " + fDay(r.end - (allDay ? 1 : 0)) + (allDay ? "" : " " + fTime(r.end));
+  }
+  function repeats(h) {
+    const s = h.s;
+    if (s.repeat === "weekly") { const n = s.days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => fmt(Date.UTC(2023, 0, 1 + d), { weekday: "long" })); return "Every " + (n.length > 1 ? n.slice(0, -1).join(", ") + " & " + n[n.length - 1] : n[0] || "week") + (s.startTime ? " · " + fClock(s.startTime) + " – " + fClock(s.endTime) : ""); }
+    if (s.repeat === "monthly") return "Every month";
+    if (s.repeat === "yearly") return "Every year";
+    return "";
+  }
+  function upcoming() {
+    const now = wallNow();
+    return HAPS.map(h => ({ h, st: hapStatus(h, now) })).filter(x => x.st.state !== "ended")
+      .sort((a, b) => (a.st.ongoing ? 0 : 1) - (b.st.ongoing ? 0 : 1) || (a.st.start || 0) - (b.st.start || 0));
+  }
 
   /* ---------- drawing the page ---------- */
   function applyLook() {
     const L = W.look || {}, t = THEMES[L.theme] || THEMES.brick, r = document.documentElement.style;
     r.setProperty("--primary", L.primary || t.primary); r.setProperty("--accent", L.accent || t.accent); r.setProperty("--bg", L.bg || t.bg);
-    const hero = document.querySelector(".hero"), ph = $("heroPhoto"), src = L.banner ? mediaUrl(L.banner.split("/").pop(), L.banner) : "";
+    const hero = document.querySelector(".hero"), ph = $("heroPhoto"), src = mediaUrl(L.banner ? BASE + L.banner : "");
     ph.hidden = !src; $("heroArt").hidden = !!src; hero.classList.toggle("has-photo", !!src);
     if (src) ph.style.backgroundImage = "url(" + JSON.stringify(src) + ")";
     document.title = T("brand") || "Website";
@@ -495,59 +657,86 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
     $("mailDt").hidden = $("mailDd").hidden = !T("mail");
   }
   function renderHours() {
-    const now = nowParts(new Date()), rows = [];
+    const now = wallNow(), today = W_DAY(now), rows = [];
     hours().forEach(h => { const key = h.closed ? "x" : h.open + "-" + h.close, r = rows[rows.length - 1]; if (r && r.key === key) r.days.push(h.day); else rows.push({ key, days: [h.day], h }); });
-    $("hoursTable").innerHTML = rows.map(r => '<tr class="' + (r.days.includes(now.day) ? "today " : "") + (r.h.closed ? "shut" : "") + '"><td>' + (r.days.length > 1 ? r.days[0] + " – " + r.days[r.days.length - 1] : r.days[0]) + "</td><td>" + (r.h.closed ? "Closed" : t12(r.h.open) + " – " + t12(r.h.close)) + "</td></tr>").join("");
-    const st = status(); $("statusPill").classList.toggle("open", st.open); $("statusPill").querySelector("span").textContent = st.text;
-    const up = (W.closures || []).filter(c => c.date >= now.date).sort((a, b) => a.date.localeCompare(b.date))[0], cn = $("closureNote");
-    cn.hidden = !up; if (up) cn.textContent = "Closed " + (up.date === now.date ? "today" : parseDate(up.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })) + (up.note ? " — " + up.note : "");
-    $("hoursSummary").textContent = $("footHours").textContent = summary();
+    $("hoursTable").innerHTML = rows.map(r => '<tr class="' + (r.days.includes(today) ? "today " : "") + (r.h.closed ? "shut" : "") + '"><td>' + (r.days.length > 1 ? r.days[0] + " – " + r.days[r.days.length - 1] : r.days[0]) + "</td><td>" + (r.h.closed ? "Closed" : t12(r.h.open) + " – " + t12(r.h.close)) + "</td></tr>").join("");
+    const st = openStatus(); $("statusPill").classList.toggle("open", st.open); $("statusPill").querySelector("span").textContent = st.text;
+    const date = W_DATE(now), up = ((W.closures) || []).filter(c => c.date >= date).sort((a, b) => a.date.localeCompare(b.date))[0], cn = $("closureNote");
+    cn.hidden = !up; if (up) cn.textContent = "Closed " + (up.date === date ? "today" : fmt(parseLocal(up.date), { weekday: "long", month: "long", day: "numeric" })) + (up.note ? " — " + up.note : "");
+    $("hoursSummary").textContent = $("footHours").textContent = hoursSummary();
   }
-  function mapAddress() {
-    const M = W.map || {};
-    if (M.url && /^https?:\/\//i.test(M.url)) { try { const u = new URL(M.url); u.searchParams.set("embed", "1"); return u.toString(); } catch (e) { return ""; } }
+
+  /* the Explore block: one big picture with its card, and the place cards that switch it */
+  let current = null;      // the place showing in the big picture
+  const places = () => (W.places || []).filter(p => p && p.name);
+  const canExplore = p => !!(p.explore && MAPS[p.explore]);
+  function mapUrl(target, extra) {
     const u = new URL("index.html", location.href);
-    if (SAMPLE) u.searchParams.set("sample", SAMPLE); if (EVENT) u.searchParams.set("event", EVENT);
+    if (SAMPLE) u.searchParams.set("sample", SAMPLE);
+    if (target && target !== "main") u.searchParams.set("event", target);
     if (DRAFT) u.searchParams.set("draft", "1");
     u.searchParams.set("embed", "1");
+    Object.entries(extra || {}).forEach(([k, v]) => u.searchParams.set(k, v));
     return u.toString();
   }
-  let mapReady = false, mapQueue = [];
-  function renderMap() {
-    const M = W.map || {}, show = on(M, "show", true);
-    $("map").hidden = !show; $("ctaMap").hidden = !show;
-    const box = $("mapBox"); box.classList.toggle("tall", !!M.tall);
-    if (!show) { box.innerHTML = ""; return; }
-    const src = mapAddress(), cur = box.querySelector("iframe");
-    if (!cur || cur.getAttribute("src") !== src) { mapReady = false; mapQueue = []; box.innerHTML = '<iframe src="' + esc(src) + '" title="Interactive map" loading="lazy" allow="fullscreen" allowfullscreen></iframe>'; }
+  function thumb(p, i) {
+    if (p.photo) return "background-image:url(" + esc(JSON.stringify(mediaUrl(BASE + p.photo))) + ")";
+    return "background-image:linear-gradient(135deg," + GRADS[i % GRADS.length] + ")";
+  }
+  function renderExplore() {
+    const list = places();
+    $("map").hidden = !on(W.sections, "places", true) || !list.length;
+    $("ctaMap").hidden = $("map").hidden;
+    if ($("map").hidden) return;
+    if (!current || !list.some(p => p.id === current)) current = list[0].id;
+    const i = list.findIndex(p => p.id === current), p = list[i], ex = canExplore(p);
+    // the big picture: their own photo, or a still picture of the map itself
+    const stage = $("stage");
+    const pic = p.photo ? '<img alt="" src="' + esc(mediaUrl(BASE + p.photo)) + '">'
+      : ex ? '<iframe title="" aria-hidden="true" tabindex="-1" loading="lazy" src="' + esc(mapUrl(p.explore, { still: "1" })) + '"></iframe>'
+      : '<div class="ph" style="' + thumb(p, i) + '"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + SVG.building + "</svg></div>";
+    const key = (p.photo || "") + "|" + (ex ? p.explore : "") + "|" + p.id;
+    if (stage.dataset.key !== key) {
+      stage.dataset.key = key;
+      stage.innerHTML = pic + '<span class="sname">' + esc(p.name) + "</span>" +
+        (ex ? '<button type="button" class="cover" data-explore="' + esc(p.explore) + '" aria-label="' + esc((T("exploreBtn") || "Explore") + ": " + p.name) + '"><span class="xbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + SVG.explore + "</svg>" + esc(T("exploreBtn") || "Explore") + "</span></button>" : "");
+    }
+    $("pcard").innerHTML = "<h3>" + esc(p.name) + "</h3>" + (p.when ? '<div class="when">' + esc(p.when) + "</div>" : "") + (p.text ? "<p>" + esc(p.text) + "</p>" : "") + (p.address ? '<div class="addr">📍 ' + esc(p.address) + "</div>" : "") +
+      (ex ? '<button type="button" class="btn solid" data-explore="' + esc(p.explore) + '">' + esc(T("exploreBtn") || "Explore") + " →</button>" : "");
+    $("pcards").hidden = list.length < 2;
+    $("pcards").innerHTML = list.map((x, j) => '<button type="button" role="tab" class="pc' + (x.id === current ? " on" : "") + '" aria-selected="' + (x.id === current) + '" data-place="' + esc(x.id) + '"><div class="t" style="' + thumb(x, j) + '">' + (x.photo ? "" : '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (x.explore === "main" ? SVG.map : SVG.building) + "</svg>") + '</div><div class="n">' + esc(x.name) + '<span class="k">' + (canExplore(x) ? (x.explore === "main" ? "Whole map" : "Inside view") : "About") + "</span></div></button>").join("");
   }
   function renderTours() {
-    const show = on(W.map, "tours", true) && on(W.map, "show", true) && MAP.tours.length;
-    $("tours").hidden = !show;
-    $("tourList").innerHTML = MAP.tours.map(t => '<article class="tour"><div class="n">' + (t.type === "trail" ? "Trail" : "Tour") + (t.stops ? " · " + t.stops + " stops" : "") + "</div><h3>" + esc(t.title) + "</h3>" + (t.text ? "<p>" + esc(t.text) + "</p>" : "") + '<button class="btn solid" data-tour="' + esc(t.id) + '">Start this ' + (t.type === "trail" ? "trail" : "tour") + " →</button></article>").join("");
+    const ok = TOURS.length && on(W.map, "tours", true);
+    $("tours").hidden = !ok;
+    $("tourList").innerHTML = TOURS.map(t => '<article class="tour"><div class="n">' + (t.type === "trail" ? "Trail" : "Tour") + (t.stops ? " · " + t.stops + " stops" : "") + "</div><h3>" + esc(t.title) + "</h3>" + (t.text ? "<p>" + esc(t.text) + "</p>" : "") + '<button class="btn solid" data-tour="' + esc(t.id) + '">Start this ' + (t.type === "trail" ? "trail" : "tour") + " →</button></article>").join("");
   }
   function renderExhibits() {
-    $("exhibits").hidden = !MAP.exhibits.length; $("ctaEx").hidden = !MAP.exhibits.length;
-    const showMap = on(W.map, "show", true);
-    $("exList").innerHTML = MAP.exhibits.map((x, i) => {
+    $("exhibits").hidden = !EX.length; $("ctaEx").hidden = !EX.length;
+    $("exList").innerHTML = EX.map((x, i) => {
       const bg = x.photo ? "background-image:url(" + esc(JSON.stringify(x.photo)) + ")" : "background-image:linear-gradient(135deg," + GRADS[i % GRADS.length] + ")";
-      return '<article class="ex"><div class="pic" style="' + bg + '">' + (x.photo ? "" : '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICON_FRAME + "</svg>") + '</div><div class="txt"><h3>' + esc(x.name) + "</h3>" + (x.text ? "<p>" + esc(x.text) + "</p>" : "") + (showMap ? '<button class="go" data-show="' + esc(x.id) + '">See it on the map →</button>' : "") + "</div></article>";
+      return '<article class="ex"><div class="pic" style="' + bg + '">' + (x.photo ? "" : '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + SVG.frame + "</svg>") + '</div><div class="txt"><h3>' + esc(x.name) + "</h3>" + (x.text ? "<p>" + esc(x.text) + "</p>" : "") + '<button class="go" data-show="' + esc(x.id) + '">See it on the map →</button></div></article>';
     }).join("");
   }
-  function eventCards(list) {
-    return list.length ? list.map(e => { const d = parseDate(e.date); return '<article class="event"><div class="date"><div class="m">' + d.toLocaleString("en-US", { month: "short" }) + '</div><div class="d">' + d.getDate() + "</div></div><div><h3>" + esc(e.title) + (e.badge ? '<span class="tag">' + esc(e.badge) + "</span>" : "") + '</h3><div class="meta">' + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + (e.time ? " · " + esc(e.time) : "") + (e.where ? " · " + esc(e.where) : "") + "</div><p>" + esc(e.text) + "</p></div></article>"; }).join("") : '<p class="empty">No upcoming events right now. Check back soon.</p>';
+  function eventCard(x) {
+    const h = x.h, st = x.st, start = st.start;
+    const badge = st.ongoing || start == null ? '<div class="date ongo"><div class="m">' + (st.state === "now" ? "Now" : "") + '</div><div class="d">Ongoing</div></div>'
+      : '<div class="date"><div class="m">' + fmt(start, { month: "short" }) + '</div><div class="d">' + new Date(start).getUTCDate() + "</div></div>";
+    const meta = [st.state === "now" && !st.ongoing ? "Happening now" : "", repeats(h) || (st.ongoing ? "" : when(st))].filter(Boolean).join(" · ");
+    const mapBtn = h.features.length || h.folder || h.tour ? '<button type="button" data-hap="' + esc(h.id) + '">See it on the map →</button>' : "";
+    const link = h.link ? '<a href="' + esc(/^https?:/i.test(h.link) ? h.link : "https://" + h.link) + '" target="_blank" rel="noopener">' + esc(h.linkText || "More information") + " ↗</a>" : "";
+    return '<article class="event">' + badge + "<div><h3>" + esc(h.name) + (st.state === "now" ? '<span class="tag">Now</span>' : "") + '</h3><div class="meta">' + esc(meta) + "</div>" + (h.text ? "<p>" + esc(h.text) + "</p>" : "") + (mapBtn || link ? '<div class="acts">' + mapBtn + link + "</div>" : "") + "</div></article>";
   }
   function renderEvents() {
-    const today = nowParts(new Date()).date;
-    const list = (W.events || []).filter(e => e.date && e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+    const list = upcoming();
     $("events").hidden = !on(W.sections, "events", true);
-    $("eventList").innerHTML = eventCards(list.slice(0, 3)); $("eventsAll").innerHTML = eventCards(list);
-    $("eventsMore").innerHTML = list.length > 3 ? '<a class="more" href="#/events">See all ' + list.length + " upcoming events →</a>" : "";
-  }
-  function renderSites() {
-    const list = W.sites || [];
-    $("sites").hidden = !on(W.sections, "sites", true) || !list.length;
-    $("siteList").innerHTML = list.map(s => '<article class="site-card"><h3>' + esc(s.name) + "</h3>" + (s.when ? '<div class="when">' + esc(s.when) + "</div>" : "") + "<p>" + esc(s.text) + "</p>" + (s.address ? '<div class="addr">📍 ' + esc(s.address) + "</div>" : "") + "</article>").join("");
+    $("eventList").innerHTML = list.length ? list.slice(0, 3).map(eventCard).join("") : '<p class="empty">Nothing coming up right now. Check back soon.</p>';
+    $("eventsAll").innerHTML = list.length ? list.map(eventCard).join("") : '<p class="empty">Nothing coming up right now.</p>';
+    $("eventsMore").innerHTML = list.length > 3 ? '<a class="more" href="#/events">See all ' + list.length + " →</a>" : "";
+    // the What's On strip: happening now or this week
+    const now = wallNow(), soon = list.filter(x => x.st.state === "now" || (x.st.start != null && x.st.start - now <= 7 * DAY)).slice(0, 4);
+    $("whatsOn").hidden = !on(W.sections, "whatsOn", true) || !soon.length;
+    $("whatsOnRow").innerHTML = '<b class="lbl">' + esc(T("whatsOn") || "What's on") + "</b>" + soon.map(x => '<a class="won" href="#events"><i class="' + (x.st.state === "now" ? "now" : "") + '">' + (x.st.state === "now" ? "NOW" : esc(fmt(x.st.start, { weekday: "short" }).toUpperCase())) + "</i>" + esc(x.h.name) + (x.st.state === "now" && x.st.end && !x.st.ongoing ? " · until " + esc(fTime(x.st.end)) : "") + "</a>").join("");
   }
   function renderSupport() {
     $("support").hidden = !on(W.sections, "support", true);
@@ -555,48 +744,76 @@ footer{padding:30px 0 70px;color:var(--muted);font-size:14px;border-top:1px soli
     $("extraLink").innerHTML = ok ? '<a class="btn" href="' + esc(L.url) + '" target="_blank" rel="noopener">' + esc(L.label || "Learn more") + " ↗</a>" : "";
   }
   function renderNav() {
-    const links = [["#visit", "Visit"], !$("map").hidden && ["#map", T("navMap") || "Map"], !$("exhibits").hidden && ["#exhibits", T("exEyebrow") || "Exhibits"], !$("events").hidden && ["#events", "Events"], !$("support").hidden && ["#support", "Support"]].filter(Boolean);
+    const links = [["#visit", "Visit"], !$("map").hidden && ["#map", T("navMap") || "Explore"], !$("exhibits").hidden && ["#exhibits", T("exEyebrow") || "Exhibits"], !$("events").hidden && ["#events", "Events"], !$("support").hidden && ["#support", "Support"]].filter(Boolean);
     $("nav").innerHTML = links.map(l => '<a href="' + l[0] + '">' + esc(l[1]) + "</a>").join("") + '<a href="#contact" class="cta">Contact</a>';
   }
   function renderAll() {
     if (!W || !W.text) { $("page").hidden = true; $("notSet").hidden = false; return; }
     $("notSet").hidden = true; $("page").hidden = false;
-    applyLook(); renderText(); renderHours(); renderMap(); renderTours(); renderExhibits(); renderEvents(); renderSites(); renderSupport(); renderNav();
+    applyLook(); renderText(); renderHours(); renderExplore(); renderTours(); renderExhibits(); renderEvents(); renderSupport(); renderNav();
   }
 
-  /* ---------- talking to the embedded map ---------- */
-  const frame = () => $("mapBox").querySelector("iframe");
-  function tellMap(msg) {
-    const f = frame(); if (!f) return;
-    scrollToEl($("map"), true);
-    if (!mapReady) { mapQueue.push(msg); return; }
-    let origin = "*"; try { origin = new URL(f.src).origin; } catch (e) {}
-    f.contentWindow.postMessage(Object.assign({ ets: 1 }, msg), origin === "null" ? "*" : origin);
+  /* ---------- the full-screen map: Explore, See it on the map, Start this tour ----------
+     The map's own links (Step Inside, See More) move inside it; the browser remembers each step, so Back steps back
+     through them, and from the first step Back closes the map. Close goes straight back to the page. */
+  let ovOpen = false, scrollY0 = 0;
+  function openMap(target, extra, title) {
+    const ov = $("ov");
+    ov.querySelectorAll("iframe").forEach(f => f.remove());
+    const f = document.createElement("iframe"); f.title = "Map"; f.allow = "geolocation; fullscreen"; f.src = mapUrl(target, extra);
+    ov.appendChild(f);
+    $("ovTitle").textContent = title || "";
+    scrollY0 = window.scrollY; ov.hidden = false; document.body.classList.add("ov-open"); ovOpen = true;
+    visited = []; history.pushState({ etsMap: 1 }, "");
+    setTimeout(() => $("ovClose").focus(), 50);
   }
+  function closeMap(fromHistory) {
+    if (!ovOpen) return;
+    ovOpen = false; $("ov").hidden = true; document.body.classList.remove("ov-open");
+    $("ov").querySelectorAll("iframe").forEach(f => f.remove());
+    window.scrollTo(0, scrollY0);
+    if (!fromHistory) history.go(-Math.max(1, visited.length));   // drop the steps taken inside the map too, so the browser's Back leaves the page normally
+    visited = [];
+  }
+  // the pages visited inside the map, in order (each one reports its address when it's ready); a page that matches
+  // the one before the last is a step back
+  let visited = [];
+  addEventListener("popstate", () => { if (ovOpen) closeMap(true); });     // Back from the map's first page
   window.addEventListener("message", e => {
-    const f = frame(); if (!f || e.source !== f.contentWindow) return;
-    const m = e.data; if (m && m.ets === 1 && m.type === "ready") { mapReady = true; mapQueue.splice(0).forEach(tellMap); }
+    const f = $("ov").querySelector("iframe"); if (!f || e.source !== f.contentWindow) return;
+    const m = e.data; if (!m || m.ets !== 1 || m.type !== "ready") return;
+    if (visited.length > 1 && visited[visited.length - 2] === m.url) visited.pop(); else if (visited[visited.length - 1] !== m.url) visited.push(m.url);
+    if (m.title) $("ovTitle").textContent = m.title;
   });
+  $("ovBack").addEventListener("click", () => history.back());
+  $("ovClose").addEventListener("click", () => closeMap(false));
+  addEventListener("keydown", e => { if (e.key === "Escape" && ovOpen) closeMap(false); });
+  const placeTitle = target => { const p = places().find(x => x.explore === target); return p ? p.name : ""; };
   document.addEventListener("click", e => {
-    const s = e.target.closest("[data-show]"); if (s) { e.preventDefault(); tellMap({ cmd: "show", id: s.dataset.show }); return; }
-    const t = e.target.closest("[data-tour]"); if (t) { e.preventDefault(); tellMap({ cmd: "tour", id: t.dataset.tour }); }
+    const pc = e.target.closest("[data-place]"); if (pc) { current = pc.dataset.place; renderExplore(); return; }
+    const x = e.target.closest("[data-explore]"); if (x) { openMap(x.dataset.explore, null, placeTitle(x.dataset.explore)); return; }
+    const folder = (W.map && W.map.exhibitsFolder) || "main";
+    const s = e.target.closest("[data-show]"); if (s) { openMap(folder, { place: s.dataset.show }, placeTitle(folder)); return; }
+    const t = e.target.closest("[data-tour]"); if (t) { openMap(folder, { tour: t.dataset.tour }, placeTitle(folder)); return; }
+    const hp = e.target.closest("[data-hap]"); if (hp) { const h = HAPS.find(y => y.id === hp.dataset.hap); openMap("main", { happening: hp.dataset.hap }, h ? h.name : ""); }
   });
 
-  // scrolls this page only (scrollIntoView would also scroll the editor when the page is its preview)
-  function scrollToEl(el, smooth) { const head = document.querySelector("header.site"); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) + 1, behavior: smooth ? "smooth" : "auto" }); }
   /* ---------- menu, pages, refresh ---------- */
   const burger = document.querySelector(".burger"), nav = $("nav");
   burger.addEventListener("click", () => { const o = nav.classList.toggle("open"); burger.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); });
   nav.addEventListener("click", e => { if (e.target.tagName === "A") { nav.classList.remove("open"); burger.classList.remove("open"); } });
+  // scrolls this page only (scrollIntoView would also scroll the editor when the page is its preview)
+  function scrollToEl(el) { const head = document.querySelector("header.site"); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) + 1 }); }
   function route() {
+    if (ovOpen) return;
     const h = location.hash, view = h === "#/events" ? "view-events" : "home", changed = $(view).hidden;
     ["home", "view-events"].forEach(id => $(id).hidden = id !== view);
     if (view !== "home" || !h || h === "#home") { if (changed || h === "#home") window.scrollTo(0, 0); return; }
     const t = document.querySelector(h); if (t) requestAnimationFrame(() => scrollToEl(t));
   }
   addEventListener("hashchange", route);
-  setInterval(() => { if (W && W.text) renderHours(); }, 60000);
-  // In preview, the page redraws when the editor saves a change (in this tab's other window, or the editor around it)
+  setInterval(() => { if (W && W.text) { renderHours(); renderEvents(); } }, 60000);
+  // In preview, the page redraws when the editor saves a change
   if (DRAFT) {
     $("draftBar").hidden = false;
     let t = 0;

@@ -251,9 +251,11 @@
   const STEPS = [
     { part: "Your Area", title: "Let's Set Up Your Map", box: false,
       body: () => "<p>This tutorial builds your map with you, one choice at a time. Everything can be changed later, and the <b>Help</b> button at the top brings this back any time.</p>" +
+        '<div class="su-webfirst"><span>Only need a website for now? A map can come later.</span><button type="button" class="ed-btn ed-small" data-webfirst>Start With the Website</button></div>' +
         '<label class="ed-field"><span class="ed-label">What\'s It Called?</span><input class="ed-input" data-name value="' + esc(S("PLACE")) + '" placeholder="Union County, or Liberty Public Library"><small class="ed-help">A town, county or organization. It shows in the search bar and on the welcome screen.</small></label>' + templatePicker(),
       wire: (m, redraw) => {
         setTimeout(() => m.querySelector("[data-name]").focus(), 30);
+        m.querySelector("[data-webfirst]").addEventListener("click", () => { const v = m.querySelector("[data-name]").value.trim(); if (v && v !== S("PLACE")) ED.setSite("PLACE", v, "name"); closeTutorial(false); ED.show("website"); });
         m.querySelectorAll("[data-tpl]").forEach(b => b.addEventListener("click", () => { const nm = m.querySelector("[data-name]").value; useTemplate(b.dataset.tpl); redraw(); const n = document.querySelector(".ed-modal [data-name]"); if (n) n.value = nm; }));
       },
       next: m => { const v = m.querySelector("[data-name]").value.trim(); if (!v) { ED.toast("Type a name first."); return false; } if (v !== S("PLACE")) ED.setSite("PLACE", v, "name"); if (!S("TIME_ZONE")) ED.setSite("TIME_ZONE", Intl.DateTimeFormat().resolvedOptions().timeZone, "time zone"); } },
@@ -606,6 +608,7 @@
     if (ED.SAMPLE || ED.EVENT) return;
     const D = ED.data;
     const empty = !D.items.length && !D.cats.size && !((D.routes && D.routes.features) || []).length && !D.happenings.length && !(D.map && D.map.outline);
+    if ((ED.Q && ED.Q.get("panel") === "website") || (D.website && D.website.text)) return;     // working on the website: the map can wait
     const midway = store.get("tut_at", null) != null && !store.get("setup_done", 0);
     let later = false; try { later = !!sessionStorage.getItem(ED.key("tut_later")); } catch (e) { /* fine */ }
     if (later) return;

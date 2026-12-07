@@ -380,3 +380,5 @@ body.tut-running .ed-gs { display: none; }
 .ed-webtheme span { display: flex; gap: 4px; margin-bottom: 4px; }
 .ed-webtheme i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
 .ed-webbanner img { width: 100%; border-radius: 10px; margin: 4px 0 8px; display: block; }
+.su-webfirst { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; margin: 0 0 14px; background: var(--surface-2); border-radius: 12px; font-size: 14px; }
+.su-webfirst span { flex: 1; min-width: 160px; }

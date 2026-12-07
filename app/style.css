@@ -558,3 +558,6 @@ button.tagchip:hover { border-color: var(--accent); }
 .pl-tags { margin: 4px 0 8px; }
 .m-dot.m-tag { background: transparent !important; border: 2px solid var(--accent); border-radius: 4px; transform: rotate(45deg) scale(.8); }
 body.square .tagchip { border-radius: 10px; }
+
+/* ?still=1: a picture of the map for another page (website.html's cards). Nothing to tap. */
+body.still #ui, body.still .sheet, body.still .toast, body.still .maplibregl-control-container, body.still .floor-bar, body.still .plan-scale, body.still .ev-banner { display: none !important; }

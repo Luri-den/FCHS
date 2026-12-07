@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "timeZone": "America/New_York",
   "look": {
     "theme": "brick",
@@ -17,16 +17,16 @@
     "visitTitle": "Plan your visit",
     "admission": "Free · donations welcome",
     "hoursNote": "Group tours are available outside regular hours. Call to arrange one.",
-    "ctaMap": "Explore the museum map",
+    "ctaMap": "Explore the museum",
     "ctaEx": "See the exhibits",
     "address": "200 West 5th Street\nConnersville, IN 47331",
     "phone": "(765) 825-0946",
     "email": "",
     "mail": "P.O. Box 197, Connersville, IN 47331",
-    "mapEyebrow": "Inside the museum",
-    "mapTitle": "Find your way around",
-    "mapSub": "Tap a room or exhibit to learn what's there before you visit, or use it as a guide while you walk through.",
-    "navMap": "Museum Map",
+    "mapEyebrow": "Explore",
+    "mapTitle": "Take a look around",
+    "mapSub": "Pick a place, then press Explore to walk through it on the map. See More steps out to the whole county.",
+    "navMap": "Explore",
     "toursTitle": "Walk it your way",
     "toursSub": "Pick a tour and the map leads you room by room. Go at your own pace.",
     "exEyebrow": "Exhibits",
@@ -34,9 +34,6 @@
     "exSub": "The museum covers every era of Fayette County, from its first people to its factories.",
     "eventsTitle": "Coming up",
     "eventsSub": "Special openings, programs and community events.",
-    "sitesEyebrow": "Historic Connersville",
-    "sitesTitle": "Three historic sites",
-    "sitesSub": "Historic Connersville, Inc. cares for the museum and two other historic buildings.",
     "supEyebrow": "Support the museum",
     "supTitle": "An all-volunteer museum",
     "c1h": "Become a member",
@@ -47,7 +44,9 @@
     "c3p": "Greet visitors, help with exhibits or research the collection. Stop by on a weekend or give us a call.",
     "contactTitle": "Get in touch",
     "contactBody": "Questions about a visit, a group tour, a donation or your family's history? Call during open hours or write to us.",
-    "footer": "Concept site prepared as a demonstration. Historic Connersville, Inc."
+    "footer": "Concept site prepared as a demonstration. Historic Connersville, Inc.",
+    "exploreBtn": "Explore",
+    "whatsOn": "What's on"
   },
   "hours": [
     {
@@ -132,43 +131,57 @@
       "badge": "Sample"
     }
   ],
-  "sites": [
-    {
-      "id": "SITE-001",
-      "name": "Fayette County Historical Museum",
-      "when": "Sat & Sun, 10 AM – 3 PM",
-      "text": "Displays covering every part of the county's history.",
-      "address": "200 West 5th Street"
-    },
-    {
-      "id": "SITE-002",
-      "name": "Canal House",
-      "when": "Open at various times during the year",
-      "text": "Built in 1842 as the headquarters of the Whitewater Canal Company.",
-      "address": ""
-    },
-    {
-      "id": "SITE-003",
-      "name": "1st Ward Hose House",
-      "when": "Call for visiting times",
-      "text": "A historic fire hose house cared for by Historic Connersville.",
-      "address": ""
-    }
-  ],
   "sections": {
+    "whatsOn": true,
     "events": true,
-    "sites": true,
+    "places": true,
     "support": true
   },
   "map": {
-    "show": true,
-    "tall": false,
+    "exhibitsFolder": "museum",
     "exhibits": "EXHIBIT",
-    "tours": true,
-    "url": ""
+    "tours": true
   },
   "link": {
     "label": "",
     "url": ""
-  }
+  },
+  "places": [
+    {
+      "id": "PL-001",
+      "name": "Fayette County Historical Museum",
+      "when": "Sat & Sun, 10 AM – 3 PM",
+      "text": "Displays covering every part of the county's history, from its first people to its factories.",
+      "address": "200 West 5th Street, Connersville",
+      "photo": "",
+      "explore": "museum"
+    },
+    {
+      "id": "PL-002",
+      "name": "Canal House",
+      "when": "Open at various times during the year",
+      "text": "Built in 1842 as the headquarters of the Whitewater Canal Company.",
+      "address": "",
+      "photo": "",
+      "explore": "canal-house"
+    },
+    {
+      "id": "PL-003",
+      "name": "1st Ward Hose House",
+      "when": "Call for visiting times",
+      "text": "A historic fire hose house cared for by Historic Connersville.",
+      "address": "",
+      "photo": "",
+      "explore": ""
+    },
+    {
+      "id": "PL-004",
+      "name": "Fayette County",
+      "when": "",
+      "text": "See the museum and its sites on the full county map, with the rest of Fayette County's history.",
+      "address": "",
+      "photo": "",
+      "explore": "main"
+    }
+  ]
 }
