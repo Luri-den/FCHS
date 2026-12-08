@@ -93,44 +93,6 @@
     }
   ],
   "closures": [],
-  "events": [
-    {
-      "id": "EV-001",
-      "title": "Holiday Weekend at the Museum",
-      "date": "2026-12-12",
-      "time": "10 AM – 3 PM",
-      "where": "Fayette County Historical Museum",
-      "text": "See the exhibits dressed for the season.",
-      "badge": "Sample"
-    },
-    {
-      "id": "EV-002",
-      "title": "Canal House Open Day",
-      "date": "2027-04-17",
-      "time": "",
-      "where": "Canal House",
-      "text": "Tour the 1842 headquarters of the Whitewater Canal Company.",
-      "badge": "Sample"
-    },
-    {
-      "id": "EV-003",
-      "title": "Family History Afternoon",
-      "date": "2027-05-15",
-      "time": "1 – 3 PM",
-      "where": "Fayette County Historical Museum",
-      "text": "Bring your questions about Fayette County ancestors.",
-      "badge": "Sample"
-    },
-    {
-      "id": "EV-004",
-      "title": "Built in Connersville Day",
-      "date": "2027-06-12",
-      "time": "",
-      "where": "Fayette County Historical Museum",
-      "text": "A closer look at the cars and carriages made in Connersville.",
-      "badge": "Sample"
-    }
-  ],
   "sections": {
     "whatsOn": true,
     "events": true,

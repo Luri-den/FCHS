@@ -1,1 +1,5 @@
 ID,NAME,TAG,COLOR,TEXT,FEATURES,TOUR_ID,LINK,LINK_TEXT,ENABLED,REPEAT,START,END,START_DAY,END_DAY,DAYS,START_TIME,END_TIME,SOON_DAYS,FOLDER,KIND,PUBLIC
+HAP-001,Holiday Weekend at the Museum (Sample),,#C2410C,At Fayette County Historical Museum. See the exhibits dressed for the season.,,,,,,once,2026-12-12T10:00,2026-12-12T15:00,,,,,,,,,
+HAP-002,Canal House Open Day (Sample),,#C2410C,At Canal House. Tour the 1842 headquarters of the Whitewater Canal Company.,,,,,,once,2027-04-17T00:00,2027-04-18T00:00,,,,,,,,,
+HAP-003,Family History Afternoon (Sample),,#C2410C,At Fayette County Historical Museum. Bring your questions about Fayette County ancestors.,,,,,,once,2027-05-15T13:00,2027-05-15T15:00,,,,,,,,,
+HAP-004,Built in Connersville Day (Sample),,#C2410C,At Fayette County Historical Museum. A closer look at the cars and carriages made in Connersville.,,,,,,once,2027-06-12T00:00,2027-06-13T00:00,,,,,,,,,
